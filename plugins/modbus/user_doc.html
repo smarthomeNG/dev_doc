@@ -1127,6 +1127,7 @@
 <li class="toctree-l5"><a class="reference internal" href="#datentypen">Datentypen</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#gerateprofile">Geräteprofile</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#sunspec">SunSpec</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#gerat-als-item-struct-exportieren">Gerät als Item-Struct exportieren</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#pymodbus">pymodbus</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#pymodbus-manuelle-installation">pymodbus - manuelle Installation:</a></li>
 </ul>
@@ -3723,6 +3724,7 @@
 <li class="toctree-l5"><a class="reference internal" href="#datentypen">Datentypen</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#gerateprofile">Geräteprofile</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#sunspec">SunSpec</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#gerat-als-item-struct-exportieren">Gerät als Item-Struct exportieren</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#pymodbus">pymodbus</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#pymodbus-manuelle-installation">pymodbus - manuelle Installation:</a></li>
 </ul>
@@ -7275,6 +7277,36 @@ SmartHomeNG-Basisverzeichnis):</p>
 <div class="highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="go">python -m plugins.modbus.sunspec scan --host 192.168.0.50 --port 502 --unit 1</span>
 </pre></div>
 </div>
+</section>
+<section id="gerat-als-item-struct-exportieren">
+<h3>Gerät als Item-Struct exportieren<a class="headerlink" href="#gerat-als-item-struct-exportieren" title="Link to this heading"></a></h3>
+<p>Aus der Liste lässt sich ein Struct erzeugen: im Reiter „SunSpec“ nach dem Auflisten Namen
+wählen und „export as item struct“ anklicken, oder ohne laufendes SmartHomeNG:</p>
+<div class="highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="go">python -m plugins.modbus.sunspec export --host 192.168.0.50 --unit 1 --structs-dir structs</span>
+</pre></div>
+</div>
+<p>Der Struct landet in <code class="docutils literal notranslate"><span class="pre">structs/modbus_sunspec.yaml</span></code>; weitere Structs der Datei bleiben, ein
+gleichnamiger wird ersetzt, Kommentare in der Datei gehen verloren. Ohne <code class="docutils literal notranslate"><span class="pre">--name</span></code> (bzw. als
+Vorschlag im Web Interface) bildet sich der Name aus Hersteller und Modell des Geräts. Nach einem
+Neustart von SmartHomeNG:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">wr</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">struct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my.modbus_sunspec.wr</span>
+<span class="w">    </span><span class="c1">#instance: modbus_wr         # bei mehreren Instanzen</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Enthalten sind nur Punkte, für die das Gerät beim Auflisten einen Wert lieferte. Ein Punkt, der
+nur zeitweise „nicht verfügbar“ ist, fehlt also, wenn er es gerade beim Auflisten war.</p></li>
+<li><p>Modell-Kopf (<code class="docutils literal notranslate"><span class="pre">ID</span></code>, <code class="docutils literal notranslate"><span class="pre">L</span></code>) und Skalierungsfaktoren fehlen.</p></li>
+<li><p>Je Modell ein Teilbaum mit dem Modellnamen (zweites gleiches Modell: <code class="docutils literal notranslate"><span class="pre">..._2</span></code>), wiederholte
+Gruppen mit Nummer (<code class="docutils literal notranslate"><span class="pre">module_1</span></code>).</p></li>
+<li><p>Die Items nutzen <code class="docutils literal notranslate"><span class="pre">modBusSunSpec</span></code>, keine Adressen: verschiebt das Gerät Modelle (z.B. nach
+einem Firmware-Update), findet das Plugin die Punkte beim Verbinden wieder.</p></li>
+<li><p>Alle Items lesen nur. Mit „writable“ (<code class="docutils literal notranslate"><span class="pre">--writable</span></code>) werden schreibbare Punkte
+<code class="docutils literal notranslate"><span class="pre">read_write</span></code>; ihr <code class="docutils literal notranslate"><span class="pre">remark</span></code> nennt sie in beiden Fällen.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">modBusUnit</span></code> steht nur an den Items, wenn die Unit-ID von <code class="docutils literal notranslate"><span class="pre">slaveUnit</span></code> abweicht
+(Kommandozeile: wenn <code class="docutils literal notranslate"><span class="pre">--unit</span></code> angegeben ist).</p></li>
+</ul>
 <p>Entwickler: neue Modelldefinitionen mit
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">plugins.modbus.sunspec</span> <span class="pre">convert</span> <span class="pre">&lt;models-checkout&gt;/json</span> <span class="pre">--source</span> <span class="pre">&quot;sunspec/models</span> <span class="pre">&lt;commit&gt;&quot;</span></code>
 übernehmen.</p>
@@ -7452,7 +7484,8 @@ Abschnitt mit <code class="docutils literal notranslate"><span class="pre">insta
 <code class="docutils literal notranslate"><span class="pre">modBusLookup</span></code>, <code class="docutils literal notranslate"><span class="pre">modBusRound</span></code>, <code class="docutils literal notranslate"><span class="pre">modBusInvalid</span></code>, Datentypen
 <code class="docutils literal notranslate"><span class="pre">ipv4</span></code>/<code class="docutils literal notranslate"><span class="pre">datetime32</span></code>/<code class="docutils literal notranslate"><span class="pre">date32</span></code>/<code class="docutils literal notranslate"><span class="pre">time32</span></code>/<code class="docutils literal notranslate"><span class="pre">hhmm</span></code>/<code class="docutils literal notranslate"><span class="pre">ddmm</span></code>, Adapter (Pluggit) und
 Pluggit-Profil, optionales TROVIS-557x-Profil, abgelehnte Register werden bis zur nächsten
-Verbindung nicht mehr gelesen, SunSpec-Reiter im Web Interface, <code class="docutils literal notranslate"><span class="pre">remark</span></code> an
+Verbindung nicht mehr gelesen, SunSpec-Reiter im Web Interface, Export eines
+SunSpec-Geräts als Item-Struct, <code class="docutils literal notranslate"><span class="pre">remark</span></code> an
 schreibbaren Profil-Registern, Profil-Export nur lesbar außer mit <code class="docutils literal notranslate"><span class="pre">--writable</span></code>.
 Ältere Änderungen siehe Dokumentation von modbus_tcp.</p>
 </dd>

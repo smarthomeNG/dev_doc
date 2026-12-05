@@ -1127,6 +1127,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#datentypen">Datentypen</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#gerateprofile">Geräteprofile</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#sunspec">SunSpec</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#gerat-als-item-struct-exportieren">Gerät als Item-Struct exportieren</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#pymodbus">pymodbus</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#pymodbus-manuelle-installation">pymodbus - manuelle Installation:</a></li>
 </ul>
@@ -3723,6 +3724,7 @@
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#datentypen">Datentypen</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#gerateprofile">Geräteprofile</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#sunspec">SunSpec</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#gerat-als-item-struct-exportieren">Gerät als Item-Struct exportieren</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#pymodbus">pymodbus</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../modbus/user_doc.html#pymodbus-manuelle-installation">pymodbus - manuelle Installation:</a></li>
 </ul>
@@ -7062,6 +7064,14 @@ werden 0-Werte (val_num = 0) bei Datenbankauswertungen ignoriert. Hat also das A
 </li>
 <li><p>Das Plugin enthält sehr ausführliche Logginginformation. Bei unerwartetem Verhalten, den LogLevel entsprechend anpassen, um mehr information zu erhalten.</p></li>
 <li><p>Berechnungen des Plugins können im WebIF unterbrochen werden. Auch das gesamte Plugin kann pausiert werden. Dies kann bei starker Systembelastung nützlich sein.</p></li>
+<li><p>Verbrauchs- und Zählerstandsfunktionen (<cite>verbrauch_*</cite>, <cite>zaehlerstand_*</cite> und die zugehörigen <cite>serie_*</cite>-Funktionen) lesen
+Zählerstände aus der Datenbank. Hat das Database Plugin alte Rohdaten über die native Aufbewahrung von TimescaleDB
+(<cite>timescale_native_retention</cite>) entfernt, kommen die Zählerstände aus den Continuous Aggregates: der letzte Wert des
+Intervalls, in dem die Periodengrenze liegt. Bei Tagesintervallen verschiebt das beide Grenzen einer Periode um 1-2
+Stunden; der Verbrauch weicht nur um den Unterschied dieser Stunden ab. Das geht nicht, wenn das Datenbank-Item kein
+Aggregat hat (<cite>database_maxage_action: delete</cite> bzw. kein <cite>database_maxage</cite>) oder ein Ignorier-Wert gilt (<cite>ignore_0</cite>,
+<cite>db_addon_ignore_value</cite>) - solche Items liefern für Zeiträume ohne Rohdaten keine Werte. Ist die native Aufbewahrung
+konfiguriert oder in der Datenbank aktiv und gibt es solche Items, schreibt das Plugin beim Start eine Warnung ins Log.</p></li>
 </ul>
 </div></blockquote>
 <section id="mysql-datenbank">
