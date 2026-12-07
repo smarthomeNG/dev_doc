@@ -1066,10 +1066,7 @@
 <li class="toctree-l5"><a class="reference internal" href="#kopplung">Kopplung</a></li>
 </ul>
 </li>
-<li class="toctree-l4"><a class="reference internal" href="#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#kopplung-mit-anderen-controllern">Kopplung mit anderen Controllern</a></li>
-</ul>
-</li>
+<li class="toctree-l4"><a class="reference internal" href="#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#item-structs">Item-Structs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#mehrere-instanzen">Mehrere Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ein-gerat-mit-apple-home-google-home-usw-teilen">Ein Gerät mit Apple Home / Google Home usw. teilen</a></li>
@@ -3652,10 +3649,7 @@
 <li class="toctree-l5"><a class="reference internal" href="#kopplung">Kopplung</a></li>
 </ul>
 </li>
-<li class="toctree-l4"><a class="reference internal" href="#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a><ul>
-<li class="toctree-l5"><a class="reference internal" href="#kopplung-mit-anderen-controllern">Kopplung mit anderen Controllern</a></li>
-</ul>
-</li>
+<li class="toctree-l4"><a class="reference internal" href="#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#item-structs">Item-Structs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#mehrere-instanzen">Mehrere Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ein-gerat-mit-apple-home-google-home-usw-teilen">Ein Gerät mit Apple Home / Google Home usw. teilen</a></li>
@@ -7104,42 +7098,12 @@ Der Item-Wert wird als Grad Celsius interpretiert.</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">matter_expose_name</span></code> (optional) legt den Namen fest, der dem anderen Controller angezeigt wird.
 Ohne ihn wird der vollständige Item-Pfad verwendet.</p>
+<p>Das Koppeln der bridge mit dem Fabric eines anderen Controllers (Apple Home, Google Home, …)
+benötigt den Code oder QR-Code des Bridge-Webinterfaces. Da die bridge nur ein Entwicklungs-/Test-
+Attestierungszertifikat (nicht CSA-zertifiziert) hat, zeigen die meisten Controller während der
+Kopplung eine Warnung „nicht zertifiziertes Zubehör“ an.</p>
 <p>Änderungen an <code class="docutils literal notranslate"><span class="pre">matter_expose_*</span></code>-Attributen werden üblicherweise innerhalb weniger Sekunden über
 matter an gekoppelte Controller verteilt.</p>
-<section id="kopplung-mit-anderen-controllern">
-<h3>Kopplung mit anderen Controllern<a class="headerlink" href="#kopplung-mit-anderen-controllern" title="Link to this heading"></a></h3>
-<p>Das Koppeln der bridge mit dem Fabric eines anderen Controllers (Apple Home, Google Home, …)
-benötigt den Code oder QR-Code des Bridge-Webinterfaces (vorher dort den Kopplungsmodus
-aktivieren). Die bridge ist nicht CSA-zertifiziert: sie meldet sich mit der Test-Vendor-ID
-<code class="docutils literal notranslate"><span class="pre">bridge_vendor_id</span></code> (Default <code class="docutils literal notranslate"><span class="pre">0xFFF1</span></code>) und der Product-ID <code class="docutils literal notranslate"><span class="pre">bridge_product_id</span></code> (Default
-<code class="docutils literal notranslate"><span class="pre">0x8006</span></code>) und hat nur ein Test-Attestierungszertifikat. Wie ein Controller damit umgeht, ist je
-Ökosystem verschieden.</p>
-<p><strong>Apple Home</strong> zeigt während der Kopplung eine Warnung „nicht zertifiziertes Zubehör“ an, die
-bestätigt werden kann. Ab iOS 18 ist laut Apple keine Steuerzentrale (HomePod/Apple TV) für die
-Kopplung nötig; für Fernzugriff und Automationen weiterhin schon.</p>
-<p><strong>Google Home</strong> stellt zwei Bedingungen, beide müssen erfüllt sein:</p>
-<ol class="arabic">
-<li><p><strong>Ein Google-Hub für Matter.</strong> Das Smartphone allein koppelt keine Matter-Geräte. Die App
-listet als Hubs u.a. Google Home (Mini), Nest Mini, Nest Audio, Nest Hub (1./2. Generation),
-Nest Hub Max, Nest Wifi Pro und Google TV Streamer. Fehlt ein Hub oder lässt er sich nicht
-aktivieren, bricht die Einrichtung mit „Du brauchst einen Hub für Matter-Geräte, um dieses
-Gerät mit Google Home einzurichten und zu bedienen“ ab. Nicht jedes Google-TV-Gerät ist ein
-Hub - ältere Streaming-Sticks fehlen in der Liste.</p></li>
-<li><p><strong>Eine Matter-Integration in der Google Home Developer Console.</strong> Google koppelt Geräte mit
-Test-Vendor-ID nur, wenn im selben Google-Konto, mit dem auch die Home-App angemeldet ist, ein
-Projekt mit passender Matter-Integration existiert:</p>
-<ul class="simple">
-<li><p><a class="reference external" href="https://console.home.google.com">https://console.home.google.com</a> öffnen, Projekt anlegen</p></li>
-<li><p>Matter-Integration hinzufügen, Vendor-ID <code class="docutils literal notranslate"><span class="pre">0xFFF1</span></code> und Product-ID <code class="docutils literal notranslate"><span class="pre">0x8006</span></code> eintragen
-(bzw. die Werte aus <code class="docutils literal notranslate"><span class="pre">bridge_vendor_id</span></code>/<code class="docutils literal notranslate"><span class="pre">bridge_product_id</span></code>, hexadezimal)</p></li>
-<li><p>danach in der Home-App koppeln</p></li>
-</ul>
-<p>Die Werte, die die bridge meldet, müssen mit denen der Integration übereinstimmen.
-<code class="docutils literal notranslate"><span class="pre">bridge_product_id</span></code> kann dafür angepasst werden, sollte aber im Test-Bereich
-<code class="docutils literal notranslate"><span class="pre">0x8000</span></code>-<code class="docutils literal notranslate"><span class="pre">0x801F</span></code> bleiben. Eine Änderung wirkt erst nach einem Neustart der bridge.</p>
-</li>
-</ol>
-</section>
 </section>
 <section id="item-structs">
 <h2>Item-Structs<a class="headerlink" href="#item-structs" title="Link to this heading"></a></h2>
