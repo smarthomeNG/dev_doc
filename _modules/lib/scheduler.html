@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.scheduler &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 7. Dezember 2026, commit 0f6c58c) Dokumentation</title>
+  <title>lib.scheduler &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 7. Dezember 2026, commit 256b624) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=0b9a000e"></script>
+      <script src="../../_static/documentation_options.js?v=86ca4d7b"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -1063,7 +1063,10 @@
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung">Kopplung</a></li>
 </ul>
 </li>
-<li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung-mit-anderen-controllern">Kopplung mit anderen Controllern</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#item-structs">Item-Structs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#mehrere-instanzen">Mehrere Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#ein-gerat-mit-apple-home-google-home-usw-teilen">Ein Gerät mit Apple Home / Google Home usw. teilen</a></li>
@@ -3646,7 +3649,10 @@
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung">Kopplung</a></li>
 </ul>
 </li>
-<li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung-mit-anderen-controllern">Kopplung mit anderen Controllern</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#item-structs">Item-Structs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#mehrere-instanzen">Mehrere Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#ein-gerat-mit-apple-home-google-home-usw-teilen">Ein Gerät mit Apple Home / Google Home usw. teilen</a></li>
@@ -7024,10 +7030,10 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">typing</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">ctypes</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lib.env</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">cancellation</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.shtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">Shtime</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.item</span><span class="w"> </span><span class="kn">import</span> <span class="n">Items</span>
@@ -7102,17 +7108,6 @@
     <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="k">return</span> <span class="n">seconds</span> <span class="k">if</span> <span class="n">seconds</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_set_async_exc</span><span class="p">(</span><span class="n">thread_ident</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="ne">BaseException</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Raise ``exc`` in thread ``thread_ident`` at its next bytecode boundary; None clears a pending one.</span>
-
-<span class="sd">    A thread blocked in a C call (sleep, lock, socket, ...) gets the exception only when that call returns.</span>
-<span class="sd">    """</span>
-    <span class="n">ctypes</span><span class="o">.</span><span class="n">pythonapi</span><span class="o">.</span><span class="n">PyThreadState_SetAsyncExc</span><span class="p">(</span>
-        <span class="n">ctypes</span><span class="o">.</span><span class="n">c_ulong</span><span class="p">(</span><span class="n">thread_ident</span><span class="p">),</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">exc</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">py_object</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span>
-    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="RunningTask">
@@ -7226,7 +7221,7 @@
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
             <span class="n">task</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tasks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">thread_ident</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">task</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">task</span><span class="o">.</span><span class="n">cancel_requested_at</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">_set_async_exc</span><span class="p">(</span><span class="n">thread_ident</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                <span class="n">cancellation</span><span class="o">.</span><span class="n">withdraw</span><span class="p">(</span><span class="n">thread_ident</span><span class="p">)</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tasks</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">thread_ident</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">request_cancel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">thread_ident</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">task_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CancelResult</span><span class="p">,</span> <span class="n">RunningTask</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
@@ -7243,7 +7238,7 @@
                 <span class="k">return</span> <span class="s1">'not_found'</span><span class="p">,</span> <span class="kc">None</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">task</span><span class="o">.</span><span class="n">cancellable</span><span class="p">:</span>
                 <span class="k">return</span> <span class="s1">'not_cancellable'</span><span class="p">,</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
-            <span class="n">_set_async_exc</span><span class="p">(</span><span class="n">thread_ident</span><span class="p">,</span> <span class="n">TaskCancelled</span><span class="p">)</span>
+            <span class="n">cancellation</span><span class="o">.</span><span class="n">raise_in</span><span class="p">(</span><span class="n">thread_ident</span><span class="p">,</span> <span class="n">TaskCancelled</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">task</span><span class="o">.</span><span class="n">cancel_requested_at</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">task</span><span class="o">.</span><span class="n">cancel_requested_at</span> <span class="o">=</span> <span class="n">now</span>
             <span class="n">task</span><span class="o">.</span><span class="n">cancel_requests</span> <span class="o">+=</span> <span class="mi">1</span>

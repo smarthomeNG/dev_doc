@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.db &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 7. Dezember 2026, commit 0f6c58c) Dokumentation</title>
+  <title>lib.db &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 7. Dezember 2026, commit 256b624) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../_static/search_scorer.js?v=811695eb"></script>
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=0b9a000e"></script>
+      <script src="../_static/documentation_options.js?v=86ca4d7b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/translations.js?v=9bf55d28"></script>
@@ -1066,7 +1066,10 @@
 <li class="toctree-l5"><a class="reference internal" href="../plugins/matter/user_doc.html#kopplung">Kopplung</a></li>
 </ul>
 </li>
-<li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../plugins/matter/user_doc.html#kopplung-mit-anderen-controllern">Kopplung mit anderen Controllern</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#item-structs">Item-Structs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#mehrere-instanzen">Mehrere Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#ein-gerat-mit-apple-home-google-home-usw-teilen">Ein Gerät mit Apple Home / Google Home usw. teilen</a></li>
@@ -3649,7 +3652,10 @@
 <li class="toctree-l5"><a class="reference internal" href="../plugins/matter/user_doc.html#kopplung">Kopplung</a></li>
 </ul>
 </li>
-<li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../plugins/matter/user_doc.html#kopplung-mit-anderen-controllern">Kopplung mit anderen Controllern</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#item-structs">Item-Structs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#mehrere-instanzen">Mehrere Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../plugins/matter/user_doc.html#ein-gerat-mit-apple-home-google-home-usw-teilen">Ein Gerät mit Apple Home / Google Home usw. teilen</a></li>
@@ -7181,7 +7187,7 @@ never wrong about a thread that doesn’t actually hold the lock.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="lib.db.Database.release">
 <span class="sig-name descname"><span class="pre">release</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lib/db.html#Database.release"><span class="viewcode-link"><span class="pre">[Quellcode]</span></span></a><a class="headerlink" href="#lib.db.Database.release" title="Link to this definition"></a></dt>
-<dd><p>Release the database lock</p>
+<dd><p>Release the database lock; a logic cancellation deferred while it was held is raised here</p>
 </dd></dl>
 
 <dl class="py method">
@@ -7237,8 +7243,8 @@ underlying DDL failure is chained via __cause__.</p>
 <dd><p>Run a block of statements as one transaction.</p>
 <p>Acquires self._fdb_lock, yields a cursor for the caller to run
 multiple statements against, commits on clean exit, rolls back
-(best-effort) on any exception and re-raises it, always releases
-the lock. Use this instead of hand-rolling
+(best-effort) on any exception, BaseException included, and re-raises
+it, always releases the lock. Use this instead of hand-rolling
 lock()/cursor()/commit()/rollback()/release() at each call site -
 a hand-rolled block that omits cleanup on failure leaves a
 corrupted connection for the next caller to inherit.</p>

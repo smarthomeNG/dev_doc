@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.db &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 7. Dezember 2026, commit 0f6c58c) Dokumentation</title>
+  <title>lib.db &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 7. Dezember 2026, commit 256b624) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=0b9a000e"></script>
+      <script src="../../_static/documentation_options.js?v=86ca4d7b"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -1063,7 +1063,10 @@
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung">Kopplung</a></li>
 </ul>
 </li>
-<li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung-mit-anderen-controllern">Kopplung mit anderen Controllern</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#item-structs">Item-Structs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#mehrere-instanzen">Mehrere Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#ein-gerat-mit-apple-home-google-home-usw-teilen">Ein Gerät mit Apple Home / Google Home usw. teilen</a></li>
@@ -3646,7 +3649,10 @@
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung">Kopplung</a></li>
 </ul>
 </li>
-<li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#bridge-rolle-shng-items-fur-andere-matter-okosysteme-sichtbar-machen">bridge-Rolle: shng-Items für andere Matter-Ökosysteme sichtbar machen</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung-mit-anderen-controllern">Kopplung mit anderen Controllern</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#item-structs">Item-Structs</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#mehrere-instanzen">Mehrere Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#ein-gerat-mit-apple-home-google-home-usw-teilen">Ein Gerät mit Apple Home / Google Home usw. teilen</a></li>
@@ -7024,6 +7030,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">cancellation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.shtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">Shtime</span>
 
 <span class="n">_DB_QUERY_TIMEOUT_DEFAULT</span> <span class="o">=</span> <span class="mi">60</span>
@@ -7707,18 +7714,25 @@
                 <span class="sa">f</span><span class="s1">'Database [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="si">}</span><span class="s1">]: lock() called re-entrantly by the thread that already holds it - '</span>
                 <span class="s2">"see transaction()'s docstring for the non-reentrancy hazard this guards against"</span>
             <span class="p">)</span>
-        <span class="n">acquired</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fdb_lock</span><span class="o">.</span><span class="n">acquire</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">acquired</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_fdb_lock_owner</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">current_thread</span><span class="p">()</span>
+        <span class="n">cancellation</span><span class="o">.</span><span class="n">hold</span><span class="p">()</span>
+        <span class="n">acquired</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">acquired</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fdb_lock</span><span class="o">.</span><span class="n">acquire</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">acquired</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_fdb_lock_owner</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">current_thread</span><span class="p">()</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">acquired</span><span class="p">:</span>
+                <span class="n">cancellation</span><span class="o">.</span><span class="n">resume</span><span class="p">()</span>
         <span class="k">return</span> <span class="n">acquired</span></div>
 
 
 <div class="viewcode-block" id="Database.release">
 <a class="viewcode-back" href="../../lib/db.html#lib.db.Database.release">[Doku]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">release</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Release the database lock"""</span>
+<span class="w">        </span><span class="sd">"""Release the database lock; a logic cancellation deferred while it was held is raised here"""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_fdb_lock_owner</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_fdb_lock</span><span class="o">.</span><span class="n">release</span><span class="p">()</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_fdb_lock</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
+        <span class="n">cancellation</span><span class="o">.</span><span class="n">resume</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="Database.lock_holder_description">
@@ -7759,8 +7773,8 @@
 
 <span class="sd">        Acquires self._fdb_lock, yields a cursor for the caller to run</span>
 <span class="sd">        multiple statements against, commits on clean exit, rolls back</span>
-<span class="sd">        (best-effort) on any exception and re-raises it, always releases</span>
-<span class="sd">        the lock. Use this instead of hand-rolling</span>
+<span class="sd">        (best-effort) on any exception, BaseException included, and re-raises</span>
+<span class="sd">        it, always releases the lock. Use this instead of hand-rolling</span>
 <span class="sd">        lock()/cursor()/commit()/rollback()/release() at each call site -</span>
 <span class="sd">        a hand-rolled block that omits cleanup on failure leaves a</span>
 <span class="sd">        corrupted connection for the next caller to inherit.</span>
@@ -7813,7 +7827,7 @@
         <span class="k">try</span><span class="p">:</span>
             <span class="k">with</span> <span class="n">_hang_watchdog</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="s1">'transaction() block'</span><span class="p">,</span> <span class="n">timeout</span><span class="p">):</span>
                 <span class="k">yield</span> <span class="n">cur</span>
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">original_exc</span><span class="p">:</span>
+        <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">original_exc</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">cur</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
