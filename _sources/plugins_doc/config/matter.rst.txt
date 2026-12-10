@@ -264,6 +264,16 @@ Intervall (Sekunden) zwischen Prüfungen auf abgelaufene ICD-Geräte (Batterie-/
  - Standardwert: **60**
 
 
+server_otbr_link_cycle
+======================
+
+
+Abstand in Sekunden, in dem das Plugin die Funkverbindung aller Thread-Geraete beim Border Router abfragt (REST-API unter server_otbr_rest_url, Netzwerk-Diagnose des Border Routers und jedes Routers). Diese Werte misst der Router laufend, sie sind aktueller als die seltenen Diagnose-Meldungen schlafender Geraete und kosten deren Batterie nichts. 0 = aus. Ohne server_otbr_rest_url inaktiv.
+
+ - Datentyp: **num**
+ - Standardwert: **300**
+
+
 server_otbr_rest_url
 ====================
 
@@ -284,11 +294,21 @@ Pfad (relativ zum Plugin-Verzeichnis) zur matter-server-Einstiegsdatei. matter-s
  - Standardwert: **sidecar/node_modules/matter-server/dist/esm/MatterServer.js**
 
 
+server_sidecar_listen_address
+=============================
+
+
+IP-Adressen oder Interface-Namen, an die matter-server seine WebSocket-API und sein Web-Dashboard bindet. Beide haben keine Anmeldung - wer sie erreicht, kann alle Matter-Geraete steuern, koppeln und entfernen. Standard nur localhost; fuer das Dashboard aus dem LAN z.B. [127.0.0.1, 192.168.1.5] eintragen und per Firewall absichern, oder einen SSH-Tunnel verwenden. Leere Liste = alle Interfaces. Das Plugin verbindet sich ueber eine eingetragene Loopback-Adresse, sonst ueber die erste IP-Adresse der Liste.
+
+ - Datentyp: **list(str)**
+ - Standardwert: **['127.0.0.1']**
+
+
 server_sidecar_port
 ===================
 
 
-Port, auf dem der matter-server-Sidecar seine WebSocket-API anbietet (nur localhost). Muss sich zwischen mehreren Instanzen unterscheiden - sonst kollidieren die Sidecar-Prozesse beim Binden des Ports.
+Port, auf dem der matter-server-Sidecar seine WebSocket-API und sein Web-Dashboard anbietet (gebunden an server_sidecar_listen_address). Muss sich zwischen mehreren Instanzen unterscheiden - sonst kollidieren die Sidecar-Prozesse beim Binden des Ports.
 
  - Datentyp: **int**
  - Standardwert: **5580**
@@ -417,6 +437,22 @@ Nur fuer ICD-Geraete (Batterie-/Sleepy-Thread, z.B. Tuer-/Fensterkontakte): uebe
  - Datentyp: **num**
 
 
+matter_link
+===========
+
+
+Nur-Lese-Item mit der Funkverbindung des Node (num): rssi = mittlere Empfangsstaerke in dBm, lqi = Link-Qualitaet 0-3 (nur Thread), parent = RLOC16 des uebergeordneten Thread-Routers (Endgeraet: Parent, Router: staerkster Router-Nachbar), last_heard = Unix-Zeitstempel des letzten Funkkontakts. Quelle sind die Diagnose-Cluster des Geraets (Thread 0x35, WLAN 0x36) und, mit server_otbr_rest_url, die laufenden Messungen des Border Routers und seiner Router. Schlafende Geraete melden diese selten - last_heard zeigt, wie aktuell ein Wert ist; bleibt leer, solange nur der Cache von matter-server vorliegt. Braucht nur matter_node, kein Endpoint/Cluster.
+
+ - Datentyp: **str**
+
+ - Mögliche Werte:
+
+   - **rssi**
+   - **lqi**
+   - **last_heard**
+   - **parent**
+
+
 matter_node
 ===========
 
@@ -483,12 +519,32 @@ aktuelle relative Luftfeuchtigkeit in %
      - :dir:`file` **humidity_sensor** (`num`, aktuelle relative Luftfeuchtigkeit in %)
 
 
+link_quality
+============
+
+
+.. treeview::
+     - :dir:`folder` **link_quality** (`foo`, ---)
+         - :dir:`file` **rssi** (`num`, mittlere Empfangsstaerke in dBm)
+         - :dir:`file` **lqi** (`num`, Link-Qualitaet 0-3 (nur Thread))
+         - :dir:`file` **parent** (`num`, RLOC16 des uebergeordneten Thread-Routers)
+         - :dir:`file` **last_heard** (`num`, Unix-Zeitstempel des letzten Funkkontakts, leer solange nur Cache-Werte vorliegen)
+
+
 shelly_plug_m_3gen
 ==================
 
 
 .. treeview::
      - :dir:`file` **shelly_plug_m_3gen** (`foo`, ---)
+
+
+shelly_plug_m_3gen_link
+=======================
+
+
+.. treeview::
+     - :dir:`file` **shelly_plug_m_3gen_link** (`foo`, ---)
 
 
 shelly_plug_m_3gen_simple

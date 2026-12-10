@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>matter &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 9. Dezember 2026, commit 4f0ef61) Dokumentation</title>
+  <title>matter &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 10. Dezember 2026, commit 4f0ef61) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=3c3935b4"></script>
+      <script src="../../_static/documentation_options.js?v=c5b0bf73"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -1061,6 +1061,7 @@
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#matter-server-dashboard">matter-server-Dashboard</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#item-attribute">Item-Attribute</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#gerate-dauerhaft-benennen-matter-alias">Geräte dauerhaft benennen: matter_alias</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#kopplung">Kopplung</a></li>
@@ -3647,6 +3648,7 @@
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#matter-server-dashboard">matter-server-Dashboard</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#item-attribute">Item-Attribute</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#gerate-dauerhaft-benennen-matter-alias">Geräte dauerhaft benennen: matter_alias</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#kopplung">Kopplung</a></li>
@@ -7051,6 +7053,21 @@ sie für matter-server unerreichbar, unabhängig von allem anderen in diesem Plu
 <section id="konfiguration">
 <h2>Konfiguration<a class="headerlink" href="#konfiguration" title="Link to this heading"></a></h2>
 <p>Siehe plugin.yaml für die vollständige Parameterliste.</p>
+<section id="matter-server-dashboard">
+<h3>matter-server-Dashboard<a class="headerlink" href="#matter-server-dashboard" title="Link to this heading"></a></h3>
+<p>matter-server bietet unter <code class="docutils literal notranslate"><span class="pre">http://&lt;host&gt;:&lt;server_sidecar_port&gt;/</span></code> (Standard 5580) ein eigenes
+Web-Dashboard an, auf demselben Port wie seine WebSocket-API. Beide haben keine Anmeldung: wer sie
+erreicht, kann alle Matter-Geräte steuern, koppeln und entfernen. Deshalb bindet matter-server
+standardmäßig nur an <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> (<code class="docutils literal notranslate"><span class="pre">server_sidecar_listen_address</span></code>). Zugriff vom eigenen Rechner
+über einen SSH-Tunnel:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ssh</span> <span class="o">-</span><span class="n">L</span> <span class="mi">5580</span><span class="p">:</span><span class="mf">127.0.0.1</span><span class="p">:</span><span class="mi">5580</span> <span class="o">&lt;</span><span class="n">shng</span><span class="o">-</span><span class="n">host</span><span class="o">&gt;</span>
+</pre></div>
+</div>
+<p>danach <code class="docutils literal notranslate"><span class="pre">http://localhost:5580/</span></code> öffnen. Wer das Dashboard direkt im LAN braucht, trägt zusätzlich die
+LAN-Adresse ein (z.B. <code class="docutils literal notranslate"><span class="pre">[127.0.0.1,</span> <span class="pre">192.168.1.5]</span></code>) und sichert den Port per Firewall ab; eine leere
+Liste bindet an alle Interfaces. Das Plugin warnt beim Start, sobald die Liste von <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code>
+abweicht.</p>
+</section>
 <section id="item-attribute">
 <h3>Item-Attribute<a class="headerlink" href="#item-attribute" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">matter_node</span></code>, <code class="docutils literal notranslate"><span class="pre">matter_endpoint</span></code>, <code class="docutils literal notranslate"><span class="pre">matter_cluster</span></code> adressieren eine bestimmte Gerätefunktion.
@@ -7068,6 +7085,28 @@ ihn per Befehl beim Schreiben).</p>
 und benötigt daher <code class="docutils literal notranslate"><span class="pre">enforce_updates:</span> <span class="pre">true</span></code> und ggf. einen <code class="docutils literal notranslate"><span class="pre">autotimer</span></code>, der ihn wieder auf False oder
 0 zurücksetzt.</p>
 <p><code class="docutils literal notranslate"><span class="pre">matter_available</span></code> (bool, read-only) gibt an, ob das Gerät für den matter-server erreichbar ist.</p>
+<p><code class="docutils literal notranslate"><span class="pre">matter_link</span></code> (num, read-only) liefert die Funkverbindung des Geräts aus seinen eigenen
+Diagnose-Clustern (Thread 0x35, WLAN 0x36). Wie <code class="docutils literal notranslate"><span class="pre">matter_available</span></code> braucht es nur <code class="docutils literal notranslate"><span class="pre">matter_node</span></code>
+bzw. <code class="docutils literal notranslate"><span class="pre">matter_alias</span></code>; das Struct <code class="docutils literal notranslate"><span class="pre">matter.link_quality</span></code> legt alle vier Werte an:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">rssi</span></code>: mittlere Empfangsstärke in dBm</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lqi</span></code>: Link-Qualität 0-3 (nur Thread)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parent</span></code>: RLOC16 des übergeordneten Thread-Routers - bei Endgeräten der Parent, bei Routern der
+stärkste Router-Nachbar</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">last_heard</span></code>: Unix-Zeitstempel des letzten Funkkontakts</p></li>
+</ul>
+<p>Schlafende Thread-Geräte melden ihre Diagnosewerte selten, der Wert kann also Stunden alt sein.
+<code class="docutils literal notranslate"><span class="pre">last_heard</span></code> zeigt, wie aktuell er ist. Für Werte, die beim Start nur aus dem Cache von matter-server
+stammen, ist der Messzeitpunkt unbekannt - <code class="docutils literal notranslate"><span class="pre">last_heard</span></code> bleibt dann leer, bis das Gerät selbst meldet
+oder neu eingelesen wird. Dieselben Werte zeigt der Geräte-Tab des Webif.</p>
+<p>Ist <code class="docutils literal notranslate"><span class="pre">server_otbr_rest_url</span></code> gesetzt, fragt das Plugin zusätzlich alle <code class="docutils literal notranslate"><span class="pre">server_otbr_link_cycle</span></code>
+Sekunden (Standard 300) die Netzwerk-Diagnose des Border Routers und aller über ihn erreichbaren Router
+ab. Jeder Router misst die Verbindung zu seinen Kindern laufend; diese Werte sind aktuell und kosten die
+Batterie der Geräte nichts. Zugeordnet wird über die Thread-Adresse des Geräts. Ein Wert mit
+<code class="docutils literal notranslate"><span class="pre">last_heard</span></code> wird nie durch einen älteren oder einen ohne Zeitstempel ersetzt - die seltenen
+Eigenmeldungen der Geräte überschreiben also keine aktuelle Messung des Routers. Bei Routern selbst
+(z.B. einem Thread-Zwischenstecker) misst der stärkste Router-Nachbar die Verbindung; <code class="docutils literal notranslate"><span class="pre">last_heard</span></code>
+bleibt dort leer, weil der Border Router dafür keinen Zeitpunkt liefert.</p>
 </section>
 <section id="gerate-dauerhaft-benennen-matter-alias">
 <h3>Geräte dauerhaft benennen: matter_alias<a class="headerlink" href="#gerate-dauerhaft-benennen-matter-alias" title="Link to this heading"></a></h3>

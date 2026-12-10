@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plugin ‚matter‘ Konfiguration &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 9. Dezember 2026, commit 4f0ef61) Dokumentation</title>
+  <title>Plugin ‚matter‘ Konfiguration &mdash; Dokumentation v2.1.0-dev.1 v2.1.0-dev.1 develop (Stand 10. Dezember 2026, commit 4f0ef61) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=3c3935b4"></script>
+      <script src="../../_static/documentation_options.js?v=c5b0bf73"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -1059,6 +1059,7 @@
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#matter-server-dashboard">matter-server-Dashboard</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#item-attribute">Item-Attribute</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#gerate-dauerhaft-benennen-matter-alias">Geräte dauerhaft benennen: matter_alias</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung">Kopplung</a></li>
@@ -3645,6 +3646,7 @@
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/matter/user_doc.html#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#matter-server-dashboard">matter-server-Dashboard</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#item-attribute">Item-Attribute</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#gerate-dauerhaft-benennen-matter-alias">Geräte dauerhaft benennen: matter_alias</a></li>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/matter/user_doc.html#kopplung">Kopplung</a></li>
@@ -7236,6 +7238,16 @@
 </ul>
 </div></blockquote>
 </section>
+<section id="server-otbr-link-cycle">
+<h2>server_otbr_link_cycle<a class="headerlink" href="#server-otbr-link-cycle" title="Link to this heading"></a></h2>
+<p>Abstand in Sekunden, in dem das Plugin die Funkverbindung aller Thread-Geraete beim Border Router abfragt (REST-API unter server_otbr_rest_url, Netzwerk-Diagnose des Border Routers und jedes Routers). Diese Werte misst der Router laufend, sie sind aktueller als die seltenen Diagnose-Meldungen schlafender Geraete und kosten deren Batterie nichts. 0 = aus. Ohne server_otbr_rest_url inaktiv.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Datentyp: <strong>num</strong></p></li>
+<li><p>Standardwert: <strong>300</strong></p></li>
+</ul>
+</div></blockquote>
+</section>
 <section id="server-otbr-rest-url">
 <h2>server_otbr_rest_url<a class="headerlink" href="#server-otbr-rest-url" title="Link to this heading"></a></h2>
 <p>Basis-URL der REST-API des Thread Border Routers (OTBR), fuer den „Automatisch abrufen“-Button bei den Thread Netzwerk-Zugangsdaten (GET /node/dataset/active). Nur relevant, wenn der Border Router erreichbar ist - Default passt, wenn er auf demselben Host wie shng laeuft. Leer = Button wird nicht angezeigt, Zugangsdaten muessen manuell eingefuegt werden.</p>
@@ -7256,9 +7268,19 @@
 </ul>
 </div></blockquote>
 </section>
+<section id="server-sidecar-listen-address">
+<h2>server_sidecar_listen_address<a class="headerlink" href="#server-sidecar-listen-address" title="Link to this heading"></a></h2>
+<p>IP-Adressen oder Interface-Namen, an die matter-server seine WebSocket-API und sein Web-Dashboard bindet. Beide haben keine Anmeldung - wer sie erreicht, kann alle Matter-Geraete steuern, koppeln und entfernen. Standard nur localhost; fuer das Dashboard aus dem LAN z.B. [127.0.0.1, 192.168.1.5] eintragen und per Firewall absichern, oder einen SSH-Tunnel verwenden. Leere Liste = alle Interfaces. Das Plugin verbindet sich ueber eine eingetragene Loopback-Adresse, sonst ueber die erste IP-Adresse der Liste.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Datentyp: <strong>list(str)</strong></p></li>
+<li><p>Standardwert: <strong>[‚127.0.0.1‘]</strong></p></li>
+</ul>
+</div></blockquote>
+</section>
 <section id="server-sidecar-port">
 <h2>server_sidecar_port<a class="headerlink" href="#server-sidecar-port" title="Link to this heading"></a></h2>
-<p>Port, auf dem der matter-server-Sidecar seine WebSocket-API anbietet (nur localhost). Muss sich zwischen mehreren Instanzen unterscheiden - sonst kollidieren die Sidecar-Prozesse beim Binden des Ports.</p>
+<p>Port, auf dem der matter-server-Sidecar seine WebSocket-API und sein Web-Dashboard anbietet (gebunden an server_sidecar_listen_address). Muss sich zwischen mehreren Instanzen unterscheiden - sonst kollidieren die Sidecar-Prozesse beim Binden des Ports.</p>
 <blockquote>
 <div><ul class="simple">
 <li><p>Datentyp: <strong>int</strong></p></li>
@@ -7386,6 +7408,23 @@
 </ul>
 </div></blockquote>
 </section>
+<section id="matter-link">
+<h2>matter_link<a class="headerlink" href="#matter-link" title="Link to this heading"></a></h2>
+<p>Nur-Lese-Item mit der Funkverbindung des Node (num): rssi = mittlere Empfangsstaerke in dBm, lqi = Link-Qualitaet 0-3 (nur Thread), parent = RLOC16 des uebergeordneten Thread-Routers (Endgeraet: Parent, Router: staerkster Router-Nachbar), last_heard = Unix-Zeitstempel des letzten Funkkontakts. Quelle sind die Diagnose-Cluster des Geraets (Thread 0x35, WLAN 0x36) und, mit server_otbr_rest_url, die laufenden Messungen des Border Routers und seiner Router. Schlafende Geraete melden diese selten - last_heard zeigt, wie aktuell ein Wert ist; bleibt leer, solange nur der Cache von matter-server vorliegt. Braucht nur matter_node, kein Endpoint/Cluster.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Datentyp: <strong>str</strong></p></li>
+<li><p>Mögliche Werte:</p>
+<ul>
+<li><p><strong>rssi</strong></p></li>
+<li><p><strong>lqi</strong></p></li>
+<li><p><strong>last_heard</strong></p></li>
+<li><p><strong>parent</strong></p></li>
+</ul>
+</li>
+</ul>
+</div></blockquote>
+</section>
 <section id="matter-node">
 <h2>matter_node<a class="headerlink" href="#matter-node" title="Link to this heading"></a></h2>
 <p>Matter Node-ID des Geräts (wird bei der Kommissionierung vergeben)</p>
@@ -7463,11 +7502,36 @@
 </ul>
 </div>
 </section>
+<section id="link-quality">
+<h2>link_quality<a class="headerlink" href="#link-quality" title="Link to this heading"></a></h2>
+<div class="treeview docutils container">
+<ul class="simple">
+<li><dl class="simple">
+<dt><span class="treeview-icon treeview-dir-folder" title="folder"></span> <strong>link_quality</strong> (<cite>foo</cite>, —)</dt><dd><ul>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>rssi</strong> (<cite>num</cite>, mittlere Empfangsstaerke in dBm)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>lqi</strong> (<cite>num</cite>, Link-Qualitaet 0-3 (nur Thread))</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>parent</strong> (<cite>num</cite>, RLOC16 des uebergeordneten Thread-Routers)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>last_heard</strong> (<cite>num</cite>, Unix-Zeitstempel des letzten Funkkontakts, leer solange nur Cache-Werte vorliegen)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div>
+</section>
 <section id="shelly-plug-m-3gen">
 <h2>shelly_plug_m_3gen<a class="headerlink" href="#shelly-plug-m-3gen" title="Link to this heading"></a></h2>
 <div class="treeview docutils container">
 <ul class="simple">
 <li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>shelly_plug_m_3gen</strong> (<cite>foo</cite>, —)</p></li>
+</ul>
+</div>
+</section>
+<section id="shelly-plug-m-3gen-link">
+<h2>shelly_plug_m_3gen_link<a class="headerlink" href="#shelly-plug-m-3gen-link" title="Link to this heading"></a></h2>
+<div class="treeview docutils container">
+<ul class="simple">
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>shelly_plug_m_3gen_link</strong> (<cite>foo</cite>, —)</p></li>
 </ul>
 </div>
 </section>
