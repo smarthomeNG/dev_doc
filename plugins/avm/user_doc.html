@@ -1554,7 +1554,10 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">avm</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#allgemeine-informationen">Allgemeine Informationen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration-der-fritz-box">Konfiguration der Fritz!Box</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#konfiguration-des-plugins">Konfiguration des Plugins</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#konfiguration-des-plugins">Konfiguration des Plugins</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#vpn-status-von-geraten">VPN-Status von Geräten</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="#attribute-und-beschreibung">Attribute und Beschreibung</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#tr064-interface">TR064-Interface</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#aha-interface">AHA-Interface</a></li>
@@ -2853,7 +2856,10 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">avm</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#allgemeine-informationen">Allgemeine Informationen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration-der-fritz-box">Konfiguration der Fritz!Box</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#konfiguration-des-plugins">Konfiguration des Plugins</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#konfiguration-des-plugins">Konfiguration des Plugins</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#vpn-status-von-geraten">VPN-Status von Geräten</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="#attribute-und-beschreibung">Attribute und Beschreibung</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#tr064-interface">TR064-Interface</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#aha-interface">AHA-Interface</a></li>
@@ -7052,6 +7058,16 @@ und Kennwort umgestellt werden“ und es sollte ein eigener User für das AVM Pl
 <h2>Konfiguration des Plugins<a class="headerlink" href="#konfiguration-des-plugins" title="Link to this heading"></a></h2>
 <p>Diese Plugin Parameter und die Informationen zur Item-spezifischen Konfiguration des Plugins sind
 unter <a class="reference internal" href="../../plugins_doc/config/avm.html"><span class="doc">Plugin ‚avm‘ Konfiguration</span></a> beschrieben.</p>
+<section id="vpn-status-von-geraten">
+<h3>VPN-Status von Geräten<a class="headerlink" href="#vpn-status-von-geraten" title="Link to this heading"></a></h3>
+<p>Für Geräte, die als VPN-Peer mit der FRITZ!Box verbunden werden, kann bei den Items der Datentypen
+<cite>network_device</cite>, <cite>device_vpn</cite>, <cite>device_connection_type</cite> und <cite>device_connection_location</cite> das optionale
+Attribut <cite>avm_vpn_hostname</cite> gesetzt werden. Als Wert wird der <cite>HostName</cite> des Peers aus der TR-064-Hostliste
+verwendet. Der Peer ist in den VPN-Einstellungen der FRITZ!Box (WireGuard oder IPsec) zu finden; falls der
+Anzeigename abweicht, wird auch <cite>FriendlyName</cite> akzeptiert.</p>
+<p>Bei <cite>network_device</cite> gilt das Gerät als verbunden, wenn es lokal aktiv ist oder der zugeordnete VPN-Peer
+aktiv ist. <cite>device_connection_location</cite> liefert <cite>local</cite>, <cite>remote</cite> oder <cite>offline</cite>; <cite>device_connection_type</cite>
+liefert <cite>VPN</cite>, wenn das Gerät nicht lokal, sondern über den zugeordneten VPN-Peer verbunden ist.</p>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
 <p>Kürzere Updatezyklen können abhängig vom FritzDevice aufgrund hoher CPU Auslastung zu Problemen
@@ -7059,6 +7075,7 @@ unter <a class="reference internal" href="../../plugins_doc/config/avm.html"><sp
 Wird ein kürzerer Updatezyklus benötigt, sollte das SmartHomeNG Log beobachtet
 werden. Dort werden entsprechende Fehlermeldungen hinterlegt.</p>
 </div>
+</section>
 </section>
 <section id="attribute-und-beschreibung">
 <h2>Attribute und Beschreibung<a class="headerlink" href="#attribute-und-beschreibung" title="Link to this heading"></a></h2>
@@ -7137,6 +7154,8 @@ werden. Dort werden entsprechende Fehlermeldungen hinterlegt.</p>
 <li><p>device_ip: Geräte-IP (Muss Child von „network_device“ sein) | Zugriff: ro | Item-Type: str</p></li>
 <li><p>device_connection_type: Verbindungstyp (Muss Child von „network_device“ sein) | Zugriff: ro | Item-Type: str</p></li>
 <li><p>device_hostname: Gerätename (Muss Child von „network_device“ sein | Zugriff: ro | Item-Type: str</p></li>
+<li><p>device_vpn: VPN-Verbindung des Gerätes (Muss Child von „network_device“ sein) | Zugriff: ro | Item-Type: bool</p></li>
+<li><p>device_connection_location: Erreichbarkeit des Gerätes: local, remote oder offline (Muss Child von „network_device“ sein) | Zugriff: ro | Item-Type: str</p></li>
 <li><p>connection_status: Verbindungsstatus (Muss Child von „network_device“ sein) | Zugriff: ro | Item-Type: bool</p></li>
 <li><p>is_host_active: Host aktiv? (Muss Child von „network_device“ sein) | Zugriff: ro | Item-Type: bool</p></li>
 <li><p>host_info: Informationen zum Host (Muss Child von „network_device“ sein) | Zugriff: ro | Item-Type: str</p></li>
