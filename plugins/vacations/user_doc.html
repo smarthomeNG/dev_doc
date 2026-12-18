@@ -2685,7 +2685,11 @@
 </ul>
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">vacations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#datenquelle">Datenquelle</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#bundeslander">Bundesländer</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#aufruf-des-webinterfaces">Aufruf des Webinterfaces</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#beispiele">Beispiele</a></li>
@@ -4791,7 +4795,11 @@
 </ul>
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">vacations</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#datenquelle">Datenquelle</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#bundeslander">Bundesländer</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#aufruf-des-webinterfaces">Aufruf des Webinterfaces</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#beispiele">Beispiele</a></li>
@@ -7041,6 +7049,47 @@
 <section id="konfiguration">
 <h2>Konfiguration<a class="headerlink" href="#konfiguration" title="Link to this heading"></a></h2>
 <p>Die Informationen zur Konfiguration des Plugins sind unter <a class="reference internal" href="../../plugins_doc/config/vacations.html"><span class="doc">Plugin ‚vacations‘ Konfiguration</span></a> beschrieben.</p>
+<section id="datenquelle">
+<h3>Datenquelle<a class="headerlink" href="#datenquelle" title="Link to this heading"></a></h3>
+<p>Das Plugin ruft die verfügbaren Jahre von der <a class="reference external" href="https://github.com/maxleistner/deutsche-schulferien-api">Deutsche Schulferien API</a> ab. Der bisherige Parameter
+<code class="docutils literal notranslate"><span class="pre">api_url</span></code> für einen eigenen Ferien-API-Server wird nicht mehr verwendet und kann aus
+der Plugin-Konfiguration entfernt werden. Die Daten stehen unter der Lizenz
+<a class="reference external" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+<p>Bei jedem Abruf lädt das Plugin die verfügbaren Jahre und fragt für jedes Jahr die Ferien
+aller Bundesländer gemeinsam ab. Bei acht verfügbaren Jahren sind das acht API-Anfragen
+pro Zyklus; der Standardzyklus beträgt sechs Stunden.</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_vacation()</span></code> liefert ein plugin-eigenes <code class="docutils literal notranslate"><span class="pre">Vacation</span></code>-Objekt mit den Attributen
+<code class="docutils literal notranslate"><span class="pre">start</span></code>, <code class="docutils literal notranslate"><span class="pre">end</span></code>, <code class="docutils literal notranslate"><span class="pre">year</span></code>, <code class="docutils literal notranslate"><span class="pre">province_code</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">short_name</span></code>, <code class="docutils literal notranslate"><span class="pre">full_name</span></code> und
+<code class="docutils literal notranslate"><span class="pre">slug</span></code>. <code class="docutils literal notranslate"><span class="pre">short_name</span></code> und <code class="docutils literal notranslate"><span class="pre">name</span></code> enthalten den Namen aus der API, beispielsweise
+<code class="docutils literal notranslate"><span class="pre">osterferien</span></code>. <code class="docutils literal notranslate"><span class="pre">full_name</span></code> ergänzt Bundesland und Jahr, beispielsweise
+<code class="docutils literal notranslate"><span class="pre">Osterferien</span> <span class="pre">Bayern</span> <span class="pre">2027</span></code>. <code class="docutils literal notranslate"><span class="pre">get_vacation_name()</span></code> liefert weiterhin den kurzen Namen
+mit großem Anfangsbuchstaben. Das Objekt stammt nicht mehr aus dem Python-Paket
+<code class="docutils literal notranslate"><span class="pre">ferien-api</span></code>; das bisherige Attribut <code class="docutils literal notranslate"><span class="pre">state_code</span></code> heißt jetzt <code class="docutils literal notranslate"><span class="pre">province_code</span></code>.</p>
+</section>
+<section id="bundeslander">
+<h3>Bundesländer<a class="headerlink" href="#bundeslander" title="Link to this heading"></a></h3>
+<p>Die API-Funktionen <code class="docutils literal notranslate"><span class="pre">get_vacation()</span></code>, <code class="docutils literal notranslate"><span class="pre">get_vacation_name()</span></code> und <code class="docutils literal notranslate"><span class="pre">is_vacation()</span></code>
+akzeptieren für <code class="docutils literal notranslate"><span class="pre">province</span></code> folgende Kürzel. Ohne Angabe wird <code class="docutils literal notranslate"><span class="pre">province</span></code> aus
+<code class="docutils literal notranslate"><span class="pre">etc/holidays.yaml</span></code> verwendet.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">BW</span></code>: Baden-Württemberg</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BY</span></code>: Bayern</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BE</span></code>: Berlin</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BB</span></code>: Brandenburg</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HB</span></code>: Bremen</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HH</span></code>: Hamburg</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HE</span></code>: Hessen</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MV</span></code>: Mecklenburg-Vorpommern</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NI</span></code>: Niedersachsen</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NW</span></code>: Nordrhein-Westfalen</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RP</span></code>: Rheinland-Pfalz</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SL</span></code>: Saarland</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SN</span></code>: Sachsen</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ST</span></code>: Sachsen-Anhalt</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SH</span></code>: Schleswig-Holstein</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TH</span></code>: Thüringen</p></li>
+</ul>
+</section>
 </section>
 <section id="web-interface">
 <h2>Web Interface<a class="headerlink" href="#web-interface" title="Link to this heading"></a></h2>
@@ -7062,7 +7111,9 @@ Zeile das Icon in der Spalte <strong>Web Interface</strong> anklicken.</p>
 <h3>Beispiele<a class="headerlink" href="#beispiele" title="Link to this heading"></a></h3>
 <p>Folgende Informationen können im Webinterface angezeigt werden:</p>
 <p>Oben rechts werden allgemeine Parameter zum Plugin angezeigt.</p>
-<p>Im ersten Tab werden die Feriendaten angezeigt, die das vacations Plugin bereitstellt:</p>
+<p>Im ersten Tab werden die Feriendaten angezeigt, die das vacations Plugin bereitstellt:
+Der Jahresfilter gilt für alle Bundesländer und zeigt standardmäßig alle Jahre an.
+Ferien, die das aktuelle Datum einschließen, werden farblich hervorgehoben.</p>
 <img alt="../../_images/webif18.jpg" class="screenshot" src="../../_images/webif18.jpg" />
 <p>Im zweiten Tab wird die API des vacations Pluggins angezeigt. Die Funktionen können bspw. aus einer Logik heraus zur
 Bedatung von Items genutzt werden:</p>
