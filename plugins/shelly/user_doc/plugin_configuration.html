@@ -7178,6 +7178,48 @@ unterschidlichen Bezeichnern publizieren. Eine solche Vereinheitlichung ist zum 
 Die Temperatur (in °C) wird von den verschiedenen Devices z.B. als <strong>temp</strong>, <strong>temperature</strong>, <strong>tC</strong> oder auch als dict
 <strong>temperature[‚tC‘]</strong> publiziert. Zur Vereinfachung, ist für alle diese Bezeichner der Attribut Name <strong>temp</strong></p>
 </section>
+<section id="shelly-plus-smoke">
+<h3>Shelly Plus Smoke<a class="headerlink" href="#shelly-plus-smoke" title="Link to this heading"></a></h3>
+<p>Der Shelly Plus Smoke wird im Gen2-Modus konfiguriert, also ohne <code class="docutils literal notranslate"><span class="pre">shelly_type</span></code>.
+Der MQTT-Prefix des Devices muss <code class="docutils literal notranslate"><span class="pre">shellies/gen2/&lt;Client</span> <span class="pre">ID&gt;</span></code> sein. Die Client ID
+sollte der vom Device im RPC-Payload als <code class="docutils literal notranslate"><span class="pre">src</span></code> gesendeten ID entsprechen.
+MQTT-RPC-Benachrichtigungen müssen aktiviert sein, damit Zustandsänderungen über
+<code class="docutils literal notranslate"><span class="pre">events/rpc</span></code> empfangen werden.</p>
+<p>In der Gruppe <code class="docutils literal notranslate"><span class="pre">smoke:0</span></code> werden die booleschen Attribute <code class="docutils literal notranslate"><span class="pre">alarm</span></code> (Rauchalarm)
+und <code class="docutils literal notranslate"><span class="pre">mute</span></code> (Alarm stummgeschaltet) gelesen. Beispiel:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">rauchmelder</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">alarm</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bool</span>
+<span class="w">        </span><span class="nt">shelly_id</span><span class="p">:</span><span class="w"> </span><span class="s">'AABBCC112233'</span>
+<span class="w">        </span><span class="nt">shelly_group</span><span class="p">:</span><span class="w"> </span><span class="s">'smoke:0'</span>
+<span class="w">        </span><span class="nt">shelly_attr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alarm</span>
+<span class="w">    </span><span class="nt">mute</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bool</span>
+<span class="w">        </span><span class="nt">shelly_id</span><span class="p">:</span><span class="w"> </span><span class="s">'AABBCC112233'</span>
+<span class="w">        </span><span class="nt">shelly_group</span><span class="p">:</span><span class="w"> </span><span class="s">'smoke:0'</span>
+<span class="w">        </span><span class="nt">shelly_attr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mute</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">shelly_id</span></code> ist durch die vollständige MAC-Adresse des eigenen Devices zu ersetzen.
+Alternativ legt das Struct <code class="docutils literal notranslate"><span class="pre">shelly.shellyplussmoke</span></code> die Unteritems <code class="docutils literal notranslate"><span class="pre">alarm</span></code>, <code class="docutils literal notranslate"><span class="pre">mute</span></code>,
+<code class="docutils literal notranslate"><span class="pre">battery</span></code> (Ladestand in Prozent), <code class="docutils literal notranslate"><span class="pre">voltage</span></code> (Batteriespannung in Volt),
+<code class="docutils literal notranslate"><span class="pre">ip</span></code> (IP-Adresse als String) und
+<code class="docutils literal notranslate"><span class="pre">available_updates</span></code> (Dictionary mit verfügbaren Firmware-Updates) an und
+übernimmt die MAC-Adresse vom übergeordneten Item. Die Batteriewerte stammen aus
+der Gruppe <code class="docutils literal notranslate"><span class="pre">devicepower:0</span></code>. <code class="docutils literal notranslate"><span class="pre">available_updates</span></code> stammt aus der Gruppe <code class="docutils literal notranslate"><span class="pre">sys</span></code>;
+ein leeres Dictionary <code class="docutils literal notranslate"><span class="pre">{}</span></code> bedeutet, dass keine Updates angeboten werden:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">rauchmelder</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">shelly_id</span><span class="p">:</span><span class="w"> </span><span class="s">'AABBCC112233'</span>
+<span class="w">    </span><span class="nt">struct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shelly.shellyplussmoke</span>
+</pre></div>
+</div>
+<p>Das Webinterface zeigt Dictionary-Werte als JSON an; der Item-Typ bleibt <code class="docutils literal notranslate"><span class="pre">dict</span></code>.
+<code class="docutils literal notranslate"><span class="pre">ip</span></code> stammt aus <code class="docutils literal notranslate"><span class="pre">wifi.sta_ip</span></code>. Fehlt das Feld in einer Teilmeldung, bleibt der
+zuletzt empfangene Item-Wert erhalten. Meldet das Device <code class="docutils literal notranslate"><span class="pre">sta_ip:</span> <span class="pre">null</span></code>, wird
+der Item-Wert auf einen leeren String gesetzt.</p>
+<p>Der Plugin-Status ist keine Bestätigung, dass kein Rauch vorliegt: Das batteriebetriebene
+Device kann schlafen und ein Item enthält den zuletzt empfangenen Wert.</p>
+</section>
 <section id="nicht-unterstutzte-status-attribute">
 <h3>Nicht unterstützte Status Attribute<a class="headerlink" href="#nicht-unterstutzte-status-attribute" title="Link to this heading"></a></h3>
 <p>Es kann vorkommen, dass für ein Shelly Device Attribute oder Gruppen bisher nicht unterstützt werden. In diesem Fall
@@ -7225,6 +7267,7 @@ Gruppen <code class="docutils literal notranslate"><span class="pre">switch:0</s
 <li><p>shellyht</p></li>
 <li><p>shellyflood</p></li>
 <li><p>shellyplusplug_s</p></li>
+<li><p>shellyplussmoke</p></li>
 <li><p>shellytrv</p></li>
 </ul>
 <p>Unter Verwendung der entsprechenden Vorlage kann die Einrichtung einfach durch Angabe der shally_id des
