@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>modules.websocket &mdash; Dokumentation v2.1.0-dev.2 v2.1.0-dev.2 develop (Stand 18. Dezember 2026, commit 681d996) Dokumentation</title>
+  <title>modules.websocket &mdash; Dokumentation v2.1.0-dev.2 v2.1.0-dev.2 develop (Stand 18. Dezember 2026, commit b4b1c41) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=7febc74b"></script>
+      <script src="../../_static/documentation_options.js?v=28052550"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -7065,6 +7065,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">websockets.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConnectionClosed</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.model.module</span><span class="w"> </span><span class="kn">import</span> <span class="n">Module</span>
 
@@ -7075,7 +7078,7 @@
 <div class="viewcode-block" id="Websocket">
 <a class="viewcode-back" href="../../referenz/module/module_websocket.html#modules.websocket.Websocket">[Doku]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Websocket</span><span class="p">(</span><span class="n">Module</span><span class="p">):</span>
-    <span class="n">version</span> <span class="o">=</span> <span class="s1">'2.0.0'</span>
+    <span class="n">version</span> <span class="o">=</span> <span class="s1">'2.0.1'</span>
     <span class="n">longname</span> <span class="o">=</span> <span class="s1">'Websocket module for SmartHomeNG'</span>
     <span class="n">port</span> <span class="o">=</span> <span class="mi">0</span>
 
@@ -7287,6 +7290,7 @@
 <span class="sd">        The websocket server itself is using asyncio</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">loop</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">new_event_loop</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">loop</span><span class="o">.</span><span class="n">set_exception_handler</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_handle_loop_exception</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">loop</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ws_server</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ip</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">port</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s1">'ws_server'</span><span class="p">)</span>
         <span class="c1"># self.loop.ensure_future(self.ws_server(self.ip, self.port))</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ssl_context</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -7309,6 +7313,24 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">loop</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'_ws_server_thread: finally - Exception on loop.close(): </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_handle_loop_exception</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">loop</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">AbstractEventLoop</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Exception handler of the module's event loop</span>
+
+<span class="sd">        Python 3.14.0 to 3.14.8 and 3.15.0 report the exception of a future whose `asyncio.shield()` was</span>
+<span class="sd">        cancelled as an error, even if it is handled (python/cpython#156321). The websockets</span>
+<span class="sd">        library runs into this on every keepalive ping timeout. Those reports are logged at</span>
+<span class="sd">        debug level, everything else is passed on to asyncio's default handler.</span>
+
+<span class="sd">        :param loop: event loop that reports the exception</span>
+<span class="sd">        :param context: details of the exception, see `asyncio.loop.call_exception_handler()`</span>
+<span class="sd">        """</span>
+        <span class="n">exc</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'exception'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">ConnectionClosed</span><span class="p">)</span> <span class="ow">and</span> <span class="n">context</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'message'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'exception in shielded future'</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Websocket connection closed while waiting for a pong: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="n">loop</span><span class="o">.</span><span class="n">default_exception_handler</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
 
     <span class="n">SERVER_CLOSE_TIMEOUT</span> <span class="o">=</span> <span class="mi">5</span>  <span class="c1"># seconds the servers get to close their connections gracefully</span>
     <span class="n">DRAIN_ROUNDS</span> <span class="o">=</span> <span class="mi">5</span>
