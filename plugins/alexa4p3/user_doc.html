@@ -2365,7 +2365,10 @@
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="../../plugins_doc/plugins_web.html">Web/Cloud Plugins</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">alexa4p3</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#unbekannte-alexa-gerate">Unbekannte Alexa-Geräte</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="#alexa-interfaces">Alexa-Interfaces</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#thermostatcontroller">ThermostatController</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#colorcontroller">ColorController</a></li>
@@ -2756,7 +2759,10 @@
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="../../plugins_doc/plugins_all.html">Alle Plugins</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">alexa4p3</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#unbekannte-alexa-gerate">Unbekannte Alexa-Geräte</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="#alexa-interfaces">Alexa-Interfaces</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#thermostatcontroller">ThermostatController</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#colorcontroller">ColorController</a></li>
@@ -7063,6 +7069,17 @@
 <p>Das Alexa-Plugin kann nicht mit <strong>SmartHomeNG-Versionen vor v1.5.2</strong> genutzt werden.
 Es wird dann nicht geladen.</p>
 </div>
+<section id="unbekannte-alexa-gerate">
+<h3>Unbekannte Alexa-Geräte<a class="headerlink" href="#unbekannte-alexa-gerate" title="Link to this heading"></a></h3>
+<p>Meldet das Plugin <code class="docutils literal notranslate"><span class="pre">unknown</span> <span class="pre">endpoint</span></code>, fordert Alexa ein Gerät an, dessen <code class="docutils literal notranslate"><span class="pre">endpointId</span></code>
+nicht in der Geräteliste des Plugins vorhanden ist. Vergleiche die ID mit der Spalte
+<code class="docutils literal notranslate"><span class="pre">Device-ID</span></code> im Web-Interface und mit dem Item-Attribut <code class="docutils literal notranslate"><span class="pre">alexa_device</span></code>. Ohne explizites
+<code class="docutils literal notranslate"><span class="pre">alexa_device</span></code> erzeugt das Plugin die ID aus dem Gerätenamen.</p>
+<p>Prüfe beim Start die Meldungen zu ungültigen Geräten oder <code class="docutils literal notranslate"><span class="pre">alexa_actions</span></code>. Ist das Gerät
+nicht mehr konfiguriert, lösche den veralteten Eintrag in der Alexa-App und starte bei Bedarf
+die Gerätesuche erneut. Das Plugin beantwortet solche Anfragen mit
+<code class="docutils literal notranslate"><span class="pre">Alexa.ErrorResponse</span></code> und <code class="docutils literal notranslate"><span class="pre">NO_SUCH_ENDPOINT</span></code>; es legt keine Ersatzgeräte an.</p>
+</section>
 </section>
 <section id="alexa-interfaces">
 <h2>Alexa-Interfaces<a class="headerlink" href="#alexa-interfaces" title="Link to this heading"></a></h2>
@@ -7237,12 +7254,14 @@ Mehr Funktionen des Web-Interfaces siehe unten.</p>
 </section>
 <section id="webinterface-funktionen">
 <h3>Webinterface-Funktionen<a class="headerlink" href="#webinterface-funktionen" title="Link to this heading"></a></h3>
-<p>Auf der ersten Seite werden alle Alexa-Geräte, die definierten Actions sowie die jeweiligen Aliase angezeigt. Actions in Payload-Version 3 werden grün angezeigt. Actions in Payload-Version 2 werden in rot angezeigt.
+<p>Auf der ersten Seite werden alle Alexa-Geräte, ihre <code class="docutils literal notranslate"><span class="pre">alexa_icon</span></code>-Kategorien, die definierten Actions sowie die jeweiligen Aliase angezeigt. Actions in Payload-Version 3 werden grün angezeigt. Actions in Payload-Version 2 werden in rot angezeigt.
+Ein Häkchen in der Spalte „Status abrufbar“ kennzeichnet Geräte mit aktiviertem <code class="docutils literal notranslate"><span class="pre">alexa_retrievable</span></code>.
 Eine Zusammenfassung wird oben rechts dargestellt. Durch anklicken eine Zeile kann ein Alexa-Geräte für die Testfunktionen auf Seite 3 des Web-Interfaces auswewählt werden</p>
 <img alt="../../_images/Alexa4P3_Seite1.jpg" class="screenshot" src="../../_images/Alexa4P3_Seite1.jpg" />
 <p>Auf der Zweiten Seite wird ein Kommunikationsprotokoll zur Alexa-Cloud angezeigt.</p>
 <img alt="../../_images/Alexa4P3_Seite2.jpg" class="screenshot" src="../../_images/Alexa4P3_Seite2.jpg" />
-<p>Auf Seite drei können “Directiven” ähnlich wie in der Lambda-Test-Funktion der Amazon-Cloud ausgeführt werden. Der jeweilige Endpunkt ist auf Seite 1 duch anklicken zu wählen. Die Kommunikation wird auf Seite 2 protokolliert.
+<p>Auf Seite drei können “Directiven” ähnlich wie in der Lambda-Test-Funktion der Amazon-Cloud ausgeführt werden. Der Endpunkt kann direkt auf der Testseite oder durch Anklicken auf Seite 1 ausgewählt werden. Die Kommunikation wird auf Seite 2 protokolliert.
+Bestehende Direktiven können links ausgewählt und anschließend geprüft, bearbeitet oder getestet werden.
 So könnne einzelne Geräte und “Actions” getestet werden.</p>
 <img alt="../../_images/Alexa4P3_Seite3.jpg" class="screenshot" src="../../_images/Alexa4P3_Seite3.jpg" />
 <p>Auf Seite 4 kann interaktiv ein YAML-Eintrag für einen Alexa-Kamera erzeugt werden. Der fertige YAML-Eintrag wird unten erzeugt und kann via Cut &amp; Paste in die Item-Definition von shNG übernommen werden.</p>
