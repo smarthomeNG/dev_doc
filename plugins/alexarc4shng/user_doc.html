@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>alexarc4shng &mdash; Dokumentation v2.1.0-dev.2 v2.1.0-dev.2 develop (Stand 18. Dezember 2026, commit fd6c6ee) Dokumentation</title>
+  <title>alexarc4shng &mdash; Dokumentation v2.1.0-dev.2 v2.1.0-dev.2 develop (Stand 19. Dezember 2026, commit fd6c6ee) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=bba10135"></script>
+      <script src="../../_static/documentation_options.js?v=4cf62398"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -2406,10 +2406,12 @@
 <li class="toctree-l4"><a class="reference internal" href="#platzhalter">Platzhalter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#kommandos-erstellen">Kommandos erstellen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#alexa-listen">Alexa-Listen</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#funktionen">Funktionen</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#cookies">Cookies</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#gerate">Geräte</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#kommandos-verwalten">Kommandos verwalten</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#kommunikationsprotokoll">Kommunikationsprotokoll</a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="#danksagung">Danksagung</a></li>
@@ -2795,10 +2797,12 @@
 <li class="toctree-l4"><a class="reference internal" href="#platzhalter">Platzhalter</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#kommandos-erstellen">Kommandos erstellen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#alexa-listen">Alexa-Listen</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#funktionen">Funktionen</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#cookies">Cookies</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#gerate">Geräte</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#kommandos-verwalten">Kommandos verwalten</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#kommunikationsprotokoll">Kommunikationsprotokoll</a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="#danksagung">Danksagung</a></li>
@@ -7058,14 +7062,68 @@ wenn ein Ereignis auf dem knx-Bus oder auf der Visu eintritt, etc.</p>
 <li><p>ein gültiges Cookie aus einer Sitzung auf einer alexa.amazon-Webseite</p></li>
 <li><p>„base64“-codierte Anmeldedaten in der etc/plugin.yaml Datei</p></li>
 </ul>
+<p>Für die automatische Anmeldung wird zusätzlich <code class="docutils literal notranslate"><span class="pre">alexapy==1.40.2</span></code> benötigt.
+Falls diese Abhängigkeit nicht über die Requirements installiert wurde, im
+Python-Environment von SmartHomeNG manuell installieren:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'alexapy==1.40.2'</span>
+</pre></div>
+</div>
+<p>Für Alexa-Listen und <code class="docutils literal notranslate"><span class="pre">LastAlexa</span></code> muss der installierte AlexaPy-Build die
+jeweilige moderne OAuth-API bereitstellen. Fehlt diese, meldet das Plugin
+die Funktion als nicht unterstützt.</p>
 <section id="cookie">
 <h3>Cookie<a class="headerlink" href="#cookie" title="Link to this heading"></a></h3>
-<p>Erste Möglichkeit - ohne Anmeldedaten:</p>
-<p>Es gibt Plugins für die meisten gängigen Browser. Nach der Installation des Plugins müssen Sie sich in Ihrer alexa.amazon-Webkonsole anmelden.
-Exportieren Sie nun das Cookie mithilfe des Plugins. Öffnen Sie die Cookie-Datei mit einem Texteditor,
-markieren Sie alles und kopieren Sie es in die Zwischenablage. Gehen Sie zur Web-Benutzeroberfläche des Plugins
-und fügen Sie den Inhalt der Cookie-Datei in das Textfeld auf dem Tab „Cookie-Handling“ ein. Speichern Sie das Cookie.
-Wenn das Cookie erfolgreich gespeichert wurde, finden Sie Ihre Echo-Geräte im Tab mit den Alexa-Geräten.</p>
+<p>Die automatische Anmeldung verwendet <code class="docutils literal notranslate"><span class="pre">alexapy</span></code> und benötigt SmartHomeNG 1.12 oder neuer
+mit Python 3.11 oder neuer.
+Das MFA-Secret einer Authenticator-App kann für die automatische Anmeldung verwendet
+werden. Fordert Amazon ein CAPTCHA oder eine andere interaktive Verifizierung an,
+ist die automatische Anmeldung nicht möglich; die Meldung erscheint im Webinterface.
+Schlägt eine erneute Anmeldung fehl, bleibt eine von Amazon weiterhin bestätigte
+bestehende Sitzung für die Geräteabfrage nutzbar.</p>
+<p>Automatische Aktualisierung und Webanmeldung werden als vollständige
+Login-Transaktionen nacheinander ausgeführt. Die Sperre umfasst auch das
+Erstellen der OAuth-Sitzung, Validierung, Speichern und Zurücksetzen bei
+Fehlern. Das Schließen der OAuth-Sitzung wartet auf eine laufende Anmeldung.
+Auch die Abmeldung ist vollständig gegen gleichzeitige Anmeldungen gesperrt.
+Die Anfrage an Amazon hat ein Zeitlimit von 30 Sekunden. Unabhängig von
+HTTP-Fehlern oder Ausnahmen wird die lokale OAuth-Sitzung geschlossen und der
+Anmeldestatus zurückgesetzt.</p>
+<p>Jeder Anmeldeversuch verwendet eine separate OAuth-Sitzung. Erst nach
+erfolgreicher Validierung und Speicherung der Cookies ersetzt sie die bisherige
+Sitzung. Bei einem Fehler wird nur der neue Versuch geschlossen; die bisherige
+OAuth-Sitzung und ihre weiterhin gültigen Cookies bleiben erhalten.</p>
+<p>Kandidaten-Cookies werden geprüft, ohne die aktiven Zugangsdaten zu ersetzen.
+Erst nach erfolgreichem Speichern werden Cookies und CSRF-Token gemeinsam
+veröffentlicht. Geräteanfragen verwenden eine synchronisierte Kopie dieses
+Paars und können während einer Anmeldung die bisherige Sitzung weiter nutzen.</p>
+<p>Erste Möglichkeit - ohne im Plugin gespeicherte Anmeldedaten:</p>
+<p>Für viele gängige Browser gibt es Erweiterungen zum Exportieren von Cookies.
+Bei erfolgreicher automatischer Anmeldung über AlexaPy ist dieser manuelle
+Export nicht erforderlich.</p>
+<p>Beispiel für Google Chrome:</p>
+<ol class="arabic simple">
+<li><p>Die Erweiterung
+<a class="reference external" href="https://chromewebstore.google.com/detail/cookie-editor/hlkenndednhfkekhgcdicdfddnkalmdm">Cookie-Editor</a>
+aus dem Chrome Web Store installieren.</p></li>
+<li><p>Für die deutsche Alexa-Region <code class="docutils literal notranslate"><span class="pre">https://alexa.amazon.de/</span></code> öffnen und bei
+Amazon anmelden.</p></li>
+<li><p>Im angemeldeten Tab Cookie-Editor öffnen und die Cookies im Format
+<strong>Netscape</strong> exportieren. JSON und Header-String sind für den Import in
+dieses SmartHomeNG-Plugin nicht geeignet.</p></li>
+<li><p>Den exportierten Text aus der Zwischenablage im Webinterface des
+SmartHomeNG-Plugins auf dem Tab <strong>Cookie-Handling</strong> in das Cookie-Textfeld
+einfügen und speichern.</p></li>
+<li><p>Nach erfolgreicher Prüfung erscheinen die Echo-Geräte auf dem Geräte-Tab.</p></li>
+</ol>
+<p>Falls Amazon die Alexa-Webseite für das Konto nicht mehr anbietet, stattdessen
+die automatische Anmeldung über AlexaPy verwenden. Für Alexa-Listen und
+<code class="docutils literal notranslate"><span class="pre">LastAlexa</span></code> reicht ein Cookie-Import allein nicht aus; diese Funktionen
+benötigen eine über das Plugin aufgebaute OAuth-Sitzung.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warnung</p>
+<p>Exportierte Cookies können Zugriff auf das Amazon-Konto ermöglichen.
+Nicht weitergeben oder in Git, öffentliche Tickets oder Screenshots aufnehmen.</p>
+</div>
 <p>Zweite Möglichkeit - mit Anmeldedaten:</p>
 <p>Wenn das Plugin gestartet wird und Anmeldedaten in der plugin.yaml gefunden werden, überprüft das Plugin,
 ob die Informationen in der Cookie-Datei noch gültig sind. Falls nicht, versucht das Plugin, sich selbst mit den
@@ -7115,12 +7173,35 @@ Der Scan der Befehle endet, wenn kein Befehl mit der nächsten Nummer gefunden w
 <li><p>„True“ oder „False“ für boolsche Werte</p></li>
 <li><p>für numerische Werte „&lt;=“, „&gt;=“, „=“, „&lt;“, „&gt;“</p></li>
 </ul>
+<p>Numerische Vergleiche benötigen ein Item vom Typ <code class="docutils literal notranslate"><span class="pre">num</span></code>. Dezimalwerte im
+Schwellwert dürfen einen Punkt oder ein Komma verwenden, beispielsweise
+<code class="docutils literal notranslate"><span class="pre">&lt;20.5</span></code> oder <code class="docutils literal notranslate"><span class="pre">&lt;20,5</span></code>. Ungültige Schwellwerte oder numerische Vergleiche
+an anderen Itemtypen werden protokolliert; es wird kein Befehl gesendet.
+Boolesche Werte und Zeichenketten werden weiterhin als Text direkt verglichen.</p>
 </section>
 </section>
 <section id="beispiele">
 <h2>Beispiele<a class="headerlink" href="#beispiele" title="Link to this heading"></a></h2>
 <section id="radiostation">
 <h3>Radiostation<a class="headerlink" href="#radiostation" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">TuneInNew</span></code> sucht einen Sender anhand seines Namens über
+<code class="docutils literal notranslate"><span class="pre">Alexa.Music.PlaySearchPhrase</span></code> mit dem Anbieter <code class="docutils literal notranslate"><span class="pre">TUNEIN</span></code>. Der feste
+Inhaltstoken der alten Vorlage wurde entfernt. Als Testwert beispielsweise
+<code class="docutils literal notranslate"><span class="pre">MDR</span> <span class="pre">JUMP</span></code> eingeben, nicht die Stations-ID und nicht die TuneIn-URL.
+Umlaute, Leerzeichen und Sonderzeichen im Suchtext bleiben erhalten.
+Die Vorlage verwendet dieselbe Sequenzstruktur wie AlexaPy <code class="docutils literal notranslate"><span class="pre">play_music()</span></code>.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">alexa_cmd_01</span><span class="p">:</span><span class="w"> </span><span class="s">'True:EchoDotKueche:TuneInNew:MDR</span><span class="nv"> </span><span class="s">JUMP'</span>
+</pre></div>
+</div>
+<p>Amazon entscheidet, welcher Sender zur Suchphrase passt. Ein angenommener
+Befehl garantiert daher nicht, dass der gewünschte Sender gefunden wurde.
+Senderverfügbarkeit hängt auch von Region, Konto und TuneIn ab.</p>
+<p><code class="docutils literal notranslate"><span class="pre">StartTuneInStation</span></code> bleibt für bestehende Konfigurationen mit Stations-ID
+erhalten. Der Name lautet <code class="docutils literal notranslate"><span class="pre">StartTuneInStation</span></code>, nicht <code class="docutils literal notranslate"><span class="pre">SetTuneInStation</span></code>.
+Dieser Befehl nutzt weiterhin den älteren Endpunkt
+<code class="docutils literal notranslate"><span class="pre">/api/tunein/queue-and-play</span></code>; seine Verfügbarkeit bei Amazon ist nicht
+garantiert. Bei Fehlern kann stattdessen <code class="docutils literal notranslate"><span class="pre">TuneInNew</span></code> mit dem Sendernamen
+verwendet werden.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">alexa_cmd_01</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">True:EchoDotKueche:StartTuneInStation:s96141</span>
 </pre></div>
 </div>
@@ -7130,6 +7211,13 @@ Der Scan der Befehle endet, wenn kein Befehl mit der nächsten Nummer gefunden w
 <li><p>StartTuneInStation = Name des Befehls</p></li>
 <li><p>s96141 = Wert der Radiostation als guideID, Stationsnamen werden nicht unterstützt (hier S96141 = baden.fm)</p></li>
 </ul>
+<p>Die Stations-ID muss aus <code class="docutils literal notranslate"><span class="pre">s</span></code> und Ziffern bestehen. Führende und abschließende
+Leerzeichen werden entfernt, ein großes <code class="docutils literal notranslate"><span class="pre">S</span></code> wird in <code class="docutils literal notranslate"><span class="pre">s</span></code> umgewandelt.
+Leere Werte, Sendernamen und ungültige IDs werden mit einer Meldung im
+Kommunikationsprotokoll abgelehnt, ohne eine Anfrage an Amazon zu senden.
+URL-Platzhalter werden als einzelne Parameterwerte kodiert.</p>
+<p>Bei HTTP 429 nicht wiederholt testen: Amazon begrenzt die Anfragen.
+Das Plugin sendet keinen automatischen Wiederholungsversuch.</p>
 <p>Um die Stations-ID zu finden, suchen Sie nach Ihrer Station auf TuneIn.com. Greifen Sie auf Ihre Seite zu und
 verwenden Sie die letzten Ziffern der resultierenden URL für die ID. Zum Beispiel:
 Wenn Ihre TuneIn.com-URL <cite>http://tunein.com/radio/tuneinstation-s######/</cite> ist, dann wäre Ihre Stations-ID <cite>„s######“</cite>.</p>
@@ -7253,8 +7341,57 @@ Sie können die Payload in die Zwischenablage kopieren und sie im Web Interface 
 </section>
 <section id="web-interface">
 <h2>Web Interface<a class="headerlink" href="#web-interface" title="Link to this heading"></a></h2>
+<section id="alexa-listen">
+<h3>Alexa-Listen<a class="headerlink" href="#alexa-listen" title="Link to this heading"></a></h3>
+<p>Der Tab <code class="docutils literal notranslate"><span class="pre">Alexa</span> <span class="pre">Lists</span></code> lädt die von Amazon bereitgestellten Listen beim ersten
+Öffnen direkt über die moderne OAuth-Listen-API von AlexaPy, nicht über den alten
+<code class="docutils literal notranslate"><span class="pre">/api/namedLists</span></code>-Endpunkt. Auch benutzerdefinierte Listen werden angezeigt.
+Mit <code class="docutils literal notranslate"><span class="pre">Refresh</span> <span class="pre">lists</span></code> werden alle Listen erneut abgerufen. AlexaPy lädt dabei
+auch weitere Seiten mit Listeneinträgen; unvollständige Antworten gelten als Fehler.
+Die Einträge werden mit ihrem Status (offen oder erledigt) angezeigt; unbekannte
+Statuswerte werden ausdrücklich als solche dargestellt.
+Fehlt ein Klartextname, werden Systemlisten anhand ihres Typs als Einkaufs- oder
+Aufgabenliste bezeichnet. Andere Listen ohne Klartextnamen werden als unbenannt
+angezeigt. Die technische Listen-ID ist nur als Tooltip am Titel sichtbar.
+Die Logik sowie die Items werden dabei nicht ausgeführt oder verändert.
+Bei einem Fehler bleiben bereits angezeigte Daten erhalten; die Fehlermeldung
+zeigt beispielsweise einen fehlenden OAuth-Login oder eine ungültige Antwort an.</p>
+<p>Für Listen reicht ein importiertes Cookie nicht aus. Sind Benutzername und Passwort
+konfiguriert, meldet sich das Plugin beim Start automatisch mit AlexaPy an, auch wenn
+die gespeicherten Cookies und der Zeitstempel noch gültig sind. Ein MFA-Schlüssel
+wird verwendet, wenn konfiguriert; MFA ist nicht für jedes Konto erforderlich.
+Bei interaktiven Amazon-Prüfungen kann weiterhin eine manuelle Anmeldung nötig sein.
+Fehlgeschlagene Anmeldungen werden protokolliert. Der vorhandene Scheduler prüft
+weiterhin das konfigurierte Aktualisierungsintervall; es gibt keine Dauerschleife.
+Die OAuth-Sitzung wird im Speicher gehalten, beim Aktualisieren der Listen
+wiederverwendet und beim Logout oder Stoppen des Plugins geschlossen.
+Der installierte AlexaPy-Build muss die Methoden <code class="docutils literal notranslate"><span class="pre">AlexaAPI.get_lists</span></code> und
+<code class="docutils literal notranslate"><span class="pre">AlexaAPI.get_list_items</span></code> unterstützen; fehlt diese Funktionalität, meldet der
+Tab dies ausdrücklich. Das wurde mit dem lokal vorhandenen Build 1.40.2 geprüft.
+Die lokale Logik <code class="docutils literal notranslate"><span class="pre">etc/logics/alexa_lists.py</span></code> verwendet dieselbe OAuth-Abfrage und
+schreibt weiterhin <code class="docutils literal notranslate"><span class="pre">list.todo</span></code>, <code class="docutils literal notranslate"><span class="pre">list.shopping</span></code> sowie deren <code class="docutils literal notranslate"><span class="pre">html</span></code>-Items.
+Systemlisten werden anhand der Typen <code class="docutils literal notranslate"><span class="pre">SHOP</span></code> und <code class="docutils literal notranslate"><span class="pre">TODO</span></code> zugeordnet. Bei fehlenden,
+mehrdeutigen oder ungültigen Listen bleiben alle vier Items unverändert.
+<code class="docutils literal notranslate"><span class="pre">get_list()</span></code> und das ältere Beispiel oben verwenden weiterhin die alte API.</p>
+</section>
 <section id="funktionen">
 <h3>Funktionen<a class="headerlink" href="#funktionen" title="Link to this heading"></a></h3>
+<p>Im Tab <code class="docutils literal notranslate"><span class="pre">MFA</span> <span class="pre">Login</span></code> zeigt ein Statusbereich, ob bereits eine Anmeldung mit
+AlexaPy/OAuth oder nur mit Cookies besteht und ob ein MFA-Authentifikatorschlüssel
+konfiguriert ist. Ein konfigurierter Schlüssel bedeutet nicht, dass Amazon ihn
+bei der letzten Anmeldung angefordert hat. Bei bestehender Konfiguration muss
+die MFA-Einrichtung nicht erneut durchlaufen werden.
+Der <code class="docutils literal notranslate"><span class="pre">LogIn</span></code>-Button in diesem Statusbereich verwendet die gespeicherten
+Zugangsdaten und denselben AlexaPy-Login wie im ersten Tab. Das Ergebnis erscheint
+direkt darunter. Während einer Login-Anfrage sind beide Login-Buttons deaktiviert.
+Besteht bereits eine Anmeldung mit aktiver OAuth-Sitzung, werden der Login-Button
+und das Ergebnisfeld im MFA-Tab ausgeblendet. Eine reine Cookie-Anmeldung genügt
+hierfür nicht, damit die fehlende OAuth-Sitzung weiterhin aufgebaut werden kann.
+Die Anzeige ist eine Momentaufnahme beim Laden der Seite; nach dem Ein- oder
+Ausloggen muss die Seite neu geladen werden.
+Das neutrale Schlüsselsymbol kennzeichnet die MFA-Einrichtung, nicht einen
+erfolgreichen MFA-Login. Bei fehlendem PyOTP wird weiterhin gewarnt.
+PyOTP wird für die Schlüsselprüfung und Code-Erzeugung sowie von AlexaPy benötigt.</p>
 <p>Auf dem Web-Interface können eigene Commandlets (Funktionen) definiert werden. Die folgenden Funktionen sind auf dem Web-Interface verfügbar:</p>
 <ul class="simple">
 <li><p>Speichern einer Cookie-Datei, um Zugang zum Alexa-Web-Interface zu erhalten</p></li>
@@ -7282,6 +7419,14 @@ Nun werden die verfügbaren Geräte aus Ihrem Alexa-Konto erkannt und auf dem zw
 </section>
 <section id="kommandos-verwalten">
 <h3>Kommandos verwalten<a class="headerlink" href="#kommandos-verwalten" title="Link to this heading"></a></h3>
+<p>Vor einem Test kann das Zielgerät im Tab <code class="docutils literal notranslate"><span class="pre">Command</span> <span class="pre">Handling</span></code> über die Auswahlliste
+<code class="docutils literal notranslate"><span class="pre">selected</span> <span class="pre">Device</span></code> gewählt werden. Die Auswahl wird auch mit dem Tab <code class="docutils literal notranslate"><span class="pre">Alexa</span> <span class="pre">Devices</span></code>
+synchronisiert.
+Im Tab <code class="docutils literal notranslate"><span class="pre">Alexa</span> <span class="pre">Devices</span></code> ist das gewählte Gerät farbig und mit einem ausgewählten
+Optionsfeld markiert. Ein Klick auf eine andere Gerätezeile oder deren Optionsfeld
+wechselt das Zielgerät und aktualisiert die Auswahlliste sowie den Kopfbereich.
+Das gewählte Gerät erscheint im Kopfbereich und bleibt beim Neuladen in derselben
+Browsersitzung ausgewählt, solange es weiterhin in der Geräteliste vorhanden ist.</p>
 <p>Im dritten Tab werden die Commandlets verwaltet - mit Klick auf die Liste der Commandlets wird dieses ins WebIF geladen:</p>
 <img alt="../../_images/webif3.jpg" class="screenshot" src="../../_images/webif3.jpg" />
 <section id="bestehende-commandlets">
@@ -7289,14 +7434,125 @@ Nun werden die verfügbaren Geräte aus Ihrem Alexa-Konto erkannt und auf dem zw
 <ul class="simple">
 <li><p>Play (Spielt das zuletzt pausierte Medium ab)</p></li>
 <li><p>Pause (Pausiert das aktuelle Medium)</p></li>
+<li><p>Next und Previous (Nächster bzw. vorheriger Titel, sofern der Medienanbieter dies unterstützt)</p></li>
+<li><p>Stop (Stoppt die Wiedergabe auf dem gewählten Echo)</p></li>
 <li><p>Text2Speech (Sendet einen Text an das Echo, das Echo spricht ihn)</p></li>
+<li><p>MultiText2Speech (Spricht den Text als Sequenz auf dem gewählten Echo; der Name bleibt für bestehende Items erhalten)</p></li>
 <li><p>StartTuneInStation (Startet eine TuneIn-Radiostation mit der angegebenen GuideID, siehe auch Beispiele weiter oben)</p></li>
+<li><p>TuneInNew (Sucht und startet einen TuneIn-Sender anhand seines Namens)</p></li>
 <li><p>SSML (Sprachausgabe von Text mit Speech Synthesis Markup Language)</p></li>
-<li><p>VolumeAdj (Regelt die Lautstärke während der Wiedergabe einiger Medien; funktioniert nicht über die Testfunktionen der Web-Benutzeroberfläche)</p></li>
+<li><p>VolumeAdj (Erhöht oder senkt die aktuelle Lautstärke um ganze Prozentpunkte, auch im Web-Test)</p></li>
 <li><p>VolumeSet (Setzt die Lautstärke auf einen Wert zwischen 0 und 100 Prozent)</p></li>
 </ul>
 <p>Sie können Testwerte im Feld für die Werte eingeben. Drücken Sie „Test“, und der Befehl wird an das Gerät gesendet.
-Sie erhalten den HTTP-Status der Anfrage zurück.</p>
+Ein Testwert ist nur erforderlich, wenn die Payload oder API-URL <code class="docutils literal notranslate"><span class="pre">&lt;mValue&gt;</span></code>
+oder <code class="docutils literal notranslate"><span class="pre">&lt;nValue&gt;</span></code> enthält. Für <code class="docutils literal notranslate"><span class="pre">Next</span></code>, <code class="docutils literal notranslate"><span class="pre">Previous</span></code> und <code class="docutils literal notranslate"><span class="pre">Stop</span></code> das Zielgerät
+auswählen und das Wertefeld leer lassen.
+Sie erhalten den HTTP-Status der Anfrage zurück.
+Nur HTTP 2xx gilt als erfolgreicher Test. Fehler wie HTTP 400 werden als Fehler
+angezeigt; Details stehen im Kommunikationsprotokoll. Netzwerk-Anfragen haben
+ein Timeout von 30 Sekunden.</p>
+<p><code class="docutils literal notranslate"><span class="pre">MultiText2Speech</span></code> enthält keine feste Sequenz-ID und kein fest hinterlegtes
+zweites Gerät mehr. Für eine PV-Ansage mit mehreren Messwerten genügt auch
+<code class="docutils literal notranslate"><span class="pre">Text2Speech</span></code>. Alle Referenzen der Form <code class="docutils literal notranslate"><span class="pre">#item.pfad/#</span></code> werden ersetzt,
+einschließlich wiederholter Referenzen. Fehlt ein referenziertes Item, wird
+kein Befehl gesendet.</p>
+<p>Die mitgelieferten Commandlets sind keine vollständige Liste aller Alexa-Funktionen:
+Verfügbarkeit und HTTP-Antworten hängen auch von Amazon, dem Echo-Modell und dem
+Medienanbieter ab. <code class="docutils literal notranslate"><span class="pre">LastAlexa</span></code> ist eine lesende OAuth-Abfrage und kann mit dem
+Test-Button verwendet werden (siehe unten). <code class="docutils literal notranslate"><span class="pre">LoadPlayerInfo</span></code> bleibt eine
+Abfragevorlage, kein normales POST-Kommando für den Test-Button. <code class="docutils literal notranslate"><span class="pre">StartRoutine</span></code> enthält eine
+Beispielsequenz, keine Auswahl einer Routine anhand ihres Namens.
+<code class="docutils literal notranslate"><span class="pre">TuneInNew</span></code> nutzt die TuneIn-Sendersuche; für eine eigene Stations-ID
+ist weiterhin <code class="docutils literal notranslate"><span class="pre">StartTuneInStation</span></code> vorgesehen, sofern Amazon den älteren
+Endpunkt unterstützt.
+<code class="docutils literal notranslate"><span class="pre">PushToDevice</span></code> verweist auf die Alexa-Entwicklerkonsole, nicht auf einen
+normalen Echo-Steuerungsendpunkt, und ist nicht mit dem normalen Plugin-Login
+als allgemeines Display-Kommando nutzbar.</p>
+</section>
+<section id="lastalexa">
+<h4>LastAlexa<a class="headerlink" href="#lastalexa" title="Link to this heading"></a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">LastAlexa</span></code> ermittelt über Amazons aktuelle Sprachhistorie den Namen des Echos,
+das den letzten verwertbaren Sprachbefehl verarbeitet hat. Gemeint ist nicht
+das Ziel einer Plugin-Ansage oder der aktuell Musik spielende Echo.
+Die Historie kann verzögert sein; AlexaPy durchsucht derzeit die letzten sieben
+Tage und höchstens zehn Seiten. Die gesamte Abfrage hat ein Timeout von 30 Sekunden.</p>
+<p>Im Webinterface <code class="docutils literal notranslate"><span class="pre">LastAlexa</span></code> neu auswählen und <code class="docutils literal notranslate"><span class="pre">Test</span></code> drücken. Ein Zielgerät
+und ein Testwert sind dafür nicht erforderlich. Das Ergebnis ist beispielsweise
+<code class="docutils literal notranslate"><span class="pre">Last</span> <span class="pre">Alexa:</span> <span class="pre">Küche</span></code> statt eines HTTP-Status. Bestehende, noch im Editor geladene
+Vorlagen mit leerem Payload und <code class="docutils literal notranslate"><span class="pre">/api/activities</span></code> werden ebenfalls als lesende
+Abfrage behandelt; der alte Endpunkt wird nicht mehr angesprochen.</p>
+<p>In einer Logik kann der Gerätename mit <code class="docutils literal notranslate"><span class="pre">sh.&lt;pluginname&gt;.get_last_alexa()</span></code> gelesen
+werden. Die Methode benötigt die aktive OAuth-Anmeldung des Plugins; Cookies
+allein reichen nicht aus. Eine leere oder nicht verfügbare Sprachhistorie,
+ein unbekanntes Gerät und Sitzungs- oder API-Fehler lösen <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> aus.
+Bei unbekannten Geräten die Geräteliste aktualisieren. Ein AlexaPy-Build ohne
+die moderne Sprachhistorien-API wird ausdrücklich als nicht unterstützt gemeldet.
+Bei HTTP 429 nicht sofort erneut testen; das Plugin fügt keine Wiederholungsschleife hinzu.
+Das Plugin gibt nur den Gerätenamen zurück und protokolliert keine Transkripte
+oder Antworttexte aus der Sprachhistorie.</p>
+</section>
+<section id="pv-ansagen">
+<h4>PV-Ansagen<a class="headerlink" href="#pv-ansagen" title="Link to this heading"></a></h4>
+<p>Zum Testen <code class="docutils literal notranslate"><span class="pre">Text2Speech</span></code> oder <code class="docutils literal notranslate"><span class="pre">MultiText2Speech</span></code> laden, ein Echo auswählen
+und folgenden Text als Testwert eingeben:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Die Photovoltaik erzeugt aktuell 3500 Watt. Heute wurden 12,5 Kilowattstunden erzeugt.
+</pre></div>
+</div>
+<p>Für echte Messwerte müssen die Itempfade und Einheiten zur eigenen Konfiguration
+passen. Dieses Beispiel erwartet Leistung in Watt und Tagesenergie in kWh:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">pv_ansage</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bool</span>
+<span class="w">    </span><span class="nt">enforce_updates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">alexa_cmd_01</span><span class="p">:</span><span class="w"> </span><span class="s">'True:EchoKueche:Text2Speech:Die</span><span class="nv"> </span><span class="s">Photovoltaik</span><span class="nv"> </span><span class="s">erzeugt</span><span class="nv"> </span><span class="s">aktuell</span><span class="nv"> </span><span class="s">#pv.power/#</span><span class="nv"> </span><span class="s">Watt.</span><span class="nv"> </span><span class="s">Heute</span><span class="nv"> </span><span class="s">wurden</span><span class="nv"> </span><span class="s">#pv.energy_today/#</span><span class="nv"> </span><span class="s">Kilowattstunden</span><span class="nv"> </span><span class="s">erzeugt.'</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">EchoKueche</span></code> durch den Gerätenamen aus dem Plugin ersetzen.
+Ein Schreiben von <code class="docutils literal notranslate"><span class="pre">True</span></code> auf <code class="docutils literal notranslate"><span class="pre">pv_ansage</span></code> löst die Ansage aus; numerische
+Itemwerte werden mit Dezimalkomma eingesetzt.</p>
+<p>Für gerundete Werte kann eine Logik die Ansage direkt zusammensetzen:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">power</span> <span class="o">=</span> <span class="n">sh</span><span class="o">.</span><span class="n">pv</span><span class="o">.</span><span class="n">power</span><span class="p">()</span>  <span class="c1"># Watt</span>
+<span class="n">energy</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">sh</span><span class="o">.</span><span class="n">pv</span><span class="o">.</span><span class="n">energy_today</span><span class="p">()</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">'</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'.'</span><span class="p">,</span> <span class="s1">','</span><span class="p">)</span>  <span class="c1"># kWh</span>
+<span class="n">text</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="sa">f</span><span class="s1">'Die Photovoltaik erzeugt aktuell </span><span class="si">{</span><span class="n">power</span><span class="si">:</span><span class="s1">.0f</span><span class="si">}</span><span class="s1"> Watt. '</span>
+    <span class="sa">f</span><span class="s1">'Heute wurden </span><span class="si">{</span><span class="n">energy</span><span class="si">}</span><span class="s1"> Kilowattstunden erzeugt.'</span>
+<span class="p">)</span>
+<span class="n">status</span> <span class="o">=</span> <span class="n">sh</span><span class="o">.</span><span class="n">alexarc4shng</span><span class="o">.</span><span class="n">send_cmd</span><span class="p">(</span><span class="s1">'EchoKueche'</span><span class="p">,</span> <span class="s1">'Text2Speech'</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">status</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">200</span> <span class="o">&lt;=</span> <span class="n">status</span> <span class="o">&lt;</span> <span class="mi">300</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">'PV-Ansage fehlgeschlagen: HTTP </span><span class="si">%s</span><span class="s1">; siehe Kommunikationsprotokoll'</span><span class="p">,</span> <span class="n">status</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="lautstarke-schrittweise-andern">
+<h4>Lautstärke schrittweise ändern<a class="headerlink" href="#lautstarke-schrittweise-andern" title="Link to this heading"></a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">VolumeAdj</span></code> akzeptiert beispielsweise <code class="docutils literal notranslate"><span class="pre">+5</span></code>, <code class="docutils literal notranslate"><span class="pre">5</span></code> oder <code class="docutils literal notranslate"><span class="pre">-5</span></code>.
+Bei aktueller Lautstärke 40 ergibt <code class="docutils literal notranslate"><span class="pre">+5</span></code> den Wert 45 und <code class="docutils literal notranslate"><span class="pre">-5</span></code> den Wert 35.
+Das Ergebnis wird auf 0 bis 100 begrenzt. <code class="docutils literal notranslate"><span class="pre">VolumeSet</span></code> bleibt ein absoluter
+Befehl: Der Testwert <code class="docutils literal notranslate"><span class="pre">40</span></code> setzt die Lautstärke auf 40.</p>
+<p>Vor jeder relativen Änderung liest das Plugin die aktuelle Lautstärke des
+gewählten Echos über <code class="docutils literal notranslate"><span class="pre">LoadPlayerInfo</span></code>. Scheitert diese Abfrage, etwa wegen
+HTTP 429, fehlender Lautstärke oder ungültiger JSON-Daten, wird keine
+Lautstärkeänderung gesendet. Es gibt keinen Ersatzwert 50 und keinen
+automatischen Wiederholungsversuch.</p>
+<p>Lautstärkebefehle für denselben Echo werden nacheinander ausgeführt. Die
+Sperre umfasst die Abfrage, den Versand und die Aktualisierung des lokalen
+Lautstärkewerts. So gehen gleichzeitige Schritte aus Items und Webtests nicht
+verloren; Befehle für andere Echos werden dadurch nicht blockiert.</p>
+<p>Die Vorlage <code class="docutils literal notranslate"><span class="pre">VolumeAdj</span></code> verwendet <code class="docutils literal notranslate"><span class="pre">volumeDelta</span></code> als Plugin-Anweisung.
+Das Plugin ersetzt dieses Feld vor dem Versand durch den berechneten absoluten
+<code class="docutils literal notranslate"><span class="pre">volumeLevel</span></code>; Amazon erhält kein <code class="docutils literal notranslate"><span class="pre">volumeDelta</span></code>. Nach einer Änderung der
+Vorlage diese im Webinterface neu auswählen, bevor ein Test gesendet wird.</p>
+<p>Beispiel für einen booleschen Taster:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">volume_up</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bool</span>
+<span class="w">    </span><span class="nt">enforce_updates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">alexa_cmd_01</span><span class="p">:</span><span class="w"> </span><span class="s">'True:EchoKueche:VolumeAdj:+5'</span>
+</pre></div>
+</div>
+<p>Mit <code class="docutils literal notranslate"><span class="pre">enforce_updates:</span> <span class="pre">true</span></code> können auch wiederholte Schreibzugriffe mit
+<code class="docutils literal notranslate"><span class="pre">True</span></code> eine weitere Änderung auslösen. Boolesche Taster behalten ihren Typ;
+numerische Lautstärke-Items werden nur nach einem erfolgreichen Befehl mit
+dem gesendeten absoluten Wert aktualisiert.</p>
 <div class="admonition important">
 <p class="admonition-title">Wichtig</p>
 <p>Für Tests sollten Sie die Payload nicht ändern, sondern einfach das Testwert-Feld verwenden.</p>
@@ -7321,6 +7577,12 @@ I want to tell you a secret.&lt;amazon:effect name="whispered"&gt;I am not a rea
 </div>
 <p>Weitere Infos: <a class="reference external" href="https://developer.amazon.com/docs/custom-skills/speech-synthesis-markup-language-ssml-reference.html">SSML</a> und <a class="reference external" href="https://developer.amazon.com/docs/custom-skills/speechcon-reference-interjections-german.html#including-a-speechcon-in-the-text-to-speech-response">SpeechCons</a></p>
 </section>
+</section>
+<section id="kommunikationsprotokoll">
+<h3>Kommunikationsprotokoll<a class="headerlink" href="#kommunikationsprotokoll" title="Link to this heading"></a></h3>
+<p>Der Tab <code class="docutils literal notranslate"><span class="pre">Communication-Protocol</span></code> zeigt die vom Plugin gesammelten Protokolleinträge
+schreibgeschützt an. Neue Einträge werden beim Neuladen der Seite übernommen.
+Ohne Einträge erscheint <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">data</span> <span class="pre">available</span></code>.</p>
 </section>
 </section>
 <section id="danksagung">
