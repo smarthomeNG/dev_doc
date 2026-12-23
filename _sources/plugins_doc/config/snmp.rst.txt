@@ -30,7 +30,7 @@ Es handelt sich bei diesem Plugin um ein **protocol Plugin**.
 Beschreibung
 ============
 
-SNMP Queries
+Abfrage von Netzwerkgeräten per SNMP (v1, v2c, v3)
 
 
 Anforderungen
@@ -39,7 +39,7 @@ Anforderungen
 
 
 
- - Minimum SmartHomeNG Version: **1.6.0**
+ - Minimum SmartHomeNG Version: **2.0.0**
 
 Konfiguration
 =============
@@ -65,33 +65,154 @@ Zeitlicher Abstand in Sekunden zwischen zwei Abfragen
  - Datentyp: **int**
  - Standardwert: **300**
 
+ - Minimalwert: **10**
+
+pause_item
+==========
+
+
+Item, um die Ausführung des Plugins zu steuern
+
+ - Datentyp: **str**
+
+
+snmp_auth_key
+=============
+
+
+Passwort für die Authentifizierung bei SNMPv3
+
+ - Datentyp: **str**
+
+
+snmp_auth_protocol
+==================
+
+
+Authentifizierungsverfahren für SNMPv3
+
+ - Datentyp: **str**
+ - Standardwert: **none**
+
+ - Mögliche Werte:
+
+   - **none**
+   - **md5**
+   - **sha1**
+
 
 snmp_community
 ==============
 
 
-Community für SNMP Abfrage
+Community für SNMPv1 und SNMPv2c (nur ASCII-Zeichen)
 
  - Datentyp: **str**
+ - Standardwert: **public**
 
 
 snmp_host
 =========
 
 
-IP-Adresse des abzufragenden Gerätes
+Hostname oder IP-Adresse des abzufragenden Geräts
 
  - Datentyp: **str**
 
+
+snmp_max_oids
+=============
+
+
+Höchstzahl an OIDs, die in einer Anfrage abgefragt werden
+
+ - Datentyp: **int**
+ - Standardwert: **10**
+
+ - Minimalwert: **1**
 
 snmp_port
 =========
 
 
-Port für SNMP Abfrage
+UDP-Port für die SNMP-Abfrage
 
  - Datentyp: **int**
  - Standardwert: **161**
+
+ - Minimalwert: **1**
+ - Maximalwert: **65535**
+
+snmp_priv_key
+=============
+
+
+Passwort für die Verschlüsselung bei SNMPv3
+
+ - Datentyp: **str**
+
+
+snmp_priv_protocol
+==================
+
+
+Verschlüsselungsverfahren für SNMPv3, benötigt eine Authentifizierung
+
+ - Datentyp: **str**
+ - Standardwert: **none**
+
+ - Mögliche Werte:
+
+   - **none**
+   - **des**
+   - **aes**
+
+
+snmp_retries
+============
+
+
+Anzahl Wiederholungen einer unbeantworteten Anfrage
+
+ - Datentyp: **int**
+ - Standardwert: **2**
+
+ - Minimalwert: **0**
+
+snmp_timeout
+============
+
+
+Sekunden, die auf eine Antwort des Geräts gewartet wird
+
+ - Datentyp: **int**
+ - Standardwert: **2**
+
+ - Minimalwert: **1**
+
+snmp_user
+=========
+
+
+Benutzername für SNMPv3
+
+ - Datentyp: **str**
+
+
+snmp_version
+============
+
+
+SNMP-Version
+
+ - Datentyp: **str**
+ - Standardwert: **2c**
+
+ - Mögliche Werte:
+
+   - **2c**
+   - **1**
+   - **3**
 
 
 ==============
@@ -102,11 +223,20 @@ Item Attribute
 Das Plugin unterstützt folgende Item Attribute, die in den Dateien im Verzeichnis  ``../items`` verwendet werden:
 
 
+snmp_brother_code
+=================
+
+
+Code (zwei Hex-Ziffern) des Eintrags eines Brother-Wartungswerts, z.B. "6f" für den Resttoner. Nur mit snmp_prop "brother".
+
+ - Datentyp: **str**
+
+
 snmp_oid
 ========
 
 
-Definiert den OID Code, mit dem das Geräte angefragt werden soll
+OID, deren Wert das Item erhält, z.B. "1.3.6.1.2.1.1.1.0"
 
  - Datentyp: **str**
 
@@ -115,7 +245,7 @@ snmp_prop
 =========
 
 
-Definiert, wie das Plugin die Geräteantwort verarbeiten soll
+Wie der Wert der OID umgewandelt wird. Ohne Angabe "value" für Items vom Typ num und bool, sonst "string".
 
  - Datentyp: **str**
 
@@ -124,9 +254,23 @@ Definiert, wie das Plugin die Geräteantwort verarbeiten soll
    - **value**
    - **string**
    - **hex-string**
-   - **mac-adress**
-   - **ip-adress**
+   - **mac-address**
+   - **ip-address**
    - **error-state**
+   - **brother**
+
+
+snmp_status
+===========
+
+
+Zustand der Verbindung statt eines OID-Werts. "reachable": True, wenn das Gerät bei der letzten Abfrage geantwortet hat.
+
+ - Datentyp: **str**
+
+ - Mögliche Werte:
+
+   - **reachable**
 
 
 ============
@@ -136,7 +280,52 @@ Item-Structs
 
 Das Plugin stellt die folgenden Item-Structs zur Verfügung. Diese Informationen sind aus der `plugin.yaml` entnommen und möglicherweise nicht vollständig.
 
-**Keine**
+
+brother
+=======
+
+
+.. treeview::
+     - :dir:`folder` **brother** (`foo`, ---)
+         - :dir:`file` **firmware** (`str`, Firmware-Version)
+         - :dir:`file` **toner_remaining** (`num`, Resttoner in Prozent)
+         - :dir:`file` **drum_remaining** (`num`, Restlebensdauer der Trommel in Prozent)
+         - :dir:`file` **drum_remaining_pages** (`num`, Restliche Seiten bis zum Trommelwechsel)
+         - :dir:`file` **page_counter** (`num`, Seitenzähler)
+
+
+printer
+=======
+
+
+.. treeview::
+     - :dir:`folder` **printer** (`foo`, ---)
+         - :dir:`file` **model** (`str`, hrDeviceDescr)
+         - :dir:`file` **serial_number** (`str`, prtGeneralSerialNumber)
+         - :dir:`file` **device_status** (`num`, hrDeviceStatus: 1 unknown, 2 running, 3 warning, 4 testing, 5 down)
+         - :dir:`file` **printer_status** (`num`, hrPrinterStatus: 1 other, 2 unknown, 3 idle, 4 printing, 5 warmup)
+         - :dir:`file` **errors** (`str`, hrPrinterDetectedErrorState, Namen der gemeldeten Fehler (z.B. "lowToner, doorOpen"), leer ohne Fehler)
+         - :dir:`file` **display** (`str`, prtConsoleDisplayBufferText, erste Zeile der Anzeige)
+         - :dir:`file` **page_count** (`num`, prtMarkerLifeCount, gedruckte Seiten)
+         - :dir:`folder` **toner** (`foo`, ---)
+             - :dir:`file` **description** (`str`, prtMarkerSuppliesDescription)
+             - :dir:`file` **capacity** (`num`, prtMarkerSuppliesMaxCapacity, -2 unbekannt)
+             - :dir:`file` **level** (`num`, prtMarkerSuppliesLevel, -3 vorhanden, -2 unbekannt, 0 leer)
+
+
+system
+======
+
+
+.. treeview::
+     - :dir:`folder` **system** (`foo`, ---)
+         - :dir:`file` **reachable** (`bool`, True, wenn das Gerät bei der letzten Abfrage geantwortet hat)
+         - :dir:`file` **description** (`str`, sysDescr)
+         - :dir:`file` **uptime** (`num`, sysUpTime, Sekunden seit dem Start des SNMP-Agents)
+         - :dir:`file` **contact** (`str`, sysContact)
+         - :dir:`file` **hostname** (`str`, sysName)
+         - :dir:`file` **location** (`str`, sysLocation)
+
 
 ===============
 Logik Parameter
