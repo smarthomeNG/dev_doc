@@ -7473,15 +7473,66 @@ nicht gestartet.</p>
 Items im Datenbank-Log als ungültig (Datenlücke statt fortgeschriebenem letztem Wert). Betrifft
 nur Items mit <code class="docutils literal notranslate"><span class="pre">database</span></code>-Attribut; die Item-Werte bleiben unverändert.</p>
 <p>Geräte-Logik über reine Register hinaus liefert ein Adapter (Parameter <code class="docutils literal notranslate"><span class="pre">adapter</span></code>):</p>
-<ul class="simple">
+<ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">pluggit</span></code>: bool-Items mit <code class="docutils literal notranslate"><span class="pre">modBusBit</span></code> auf dem Betriebsart-Register 168 schalten die
 Betriebsart ein bzw. aus (Bedarf, Handbetrieb und Wochenprogramm lassen sich nur durch eine
 andere Betriebsart beenden); vor dem Schreiben der Lüfterstufe (Register 324) wird auf
-Handbetrieb geschaltet.</p></li>
+Handbetrieb geschaltet.</p>
+<p>Der Adapter wirkt nur auf die Unit <code class="docutils literal notranslate"><span class="pre">slaveUnit</span></code>.</p>
+</li>
 </ul>
 <p>Bei mehreren Geräten wird pro Gerät ein Abschnitt angelegt (Multiinstanz). Items geben den
 Abschnitt mit <code class="docutils literal notranslate"><span class="pre">instance:</span> <span class="pre">&lt;abschnitt&gt;</span></code> an oder hängen <code class="docutils literal notranslate"><span class="pre">&#64;&lt;abschnitt&gt;</span></code> an die Attributnamen.</p>
 <p>Bitte die Dokumentation lesen, die aus den Metadaten der plugin.yaml erzeugt wurde.</p>
+<section id="mehrere-gerate-an-einem-gateway">
+<h4>Mehrere Geräte an einem Gateway<a class="headerlink" href="#mehrere-gerate-an-einem-gateway" title="Link to this heading"></a></h4>
+<p>Hängen mehrere Geräte an einem Gateway (z.B. Wärmepumpe und Lüftung), genügt <strong>eine</strong> Instanz:
+<code class="docutils literal notranslate"><span class="pre">slaveUnit</span></code> nennt die Unit-ID des einen Geräts, die Items des anderen tragen <code class="docutils literal notranslate"><span class="pre">modBusUnit</span></code>.
+Alle Requests laufen nacheinander über eine Verbindung. Soll ein Adapter verwendet werden, muss
+<code class="docutils literal notranslate"><span class="pre">slaveUnit</span></code> die Unit-ID seines Geräts sein.</p>
+<p>Werden getrennte Instanzen gebraucht (z.B. wegen verschiedener Zyklen), kann jede ihre eigene
+Verbindung behalten und sich trotzdem mit den anderen abwechseln:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">waermepumpe</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">plugin_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">modbus</span>
+<span class="w">    </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">192.168.0.60</span>
+<span class="w">    </span><span class="nt">slaveUnit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">    </span><span class="nt">shared_bus</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+
+<span class="nt">lueftung</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">plugin_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">modbus</span>
+<span class="w">    </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">192.168.0.60</span>
+<span class="w">    </span><span class="nt">slaveUnit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">    </span><span class="nt">cycle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+<span class="w">    </span><span class="nt">shared_bus</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Es wechseln sich nur Instanzen mit <code class="docutils literal notranslate"><span class="pre">shared_bus:</span> <span class="pre">true</span></code> und gleichem <code class="docutils literal notranslate"><span class="pre">host</span></code> (gleiche
+Schreibweise, Name und IP-Adresse gelten als verschieden) und <code class="docutils literal notranslate"><span class="pre">port</span></code> ab.</p></li>
+<li><p>Solange ein Gerät nicht antwortet, warten die anderen bis zu <code class="docutils literal notranslate"><span class="pre">timeout</span> <span class="pre">*</span> <span class="pre">(retries</span> <span class="pre">+</span> <span class="pre">1)</span></code>
+Sekunden je Request.</p></li>
+<li><p>Das Gateway muss mehrere TCP-Verbindungen annehmen.</p></li>
+<li><p>Eine serielle Schnittstelle (<code class="docutils literal notranslate"><span class="pre">transport:</span> <span class="pre">rtu</span></code>) kann nur eine Instanz öffnen, dort die
+Variante mit einer Instanz verwenden.</p></li>
+</ul>
+</section>
+<section id="zeitverhalten-und-fehler">
+<h4>Zeitverhalten und Fehler<a class="headerlink" href="#zeitverhalten-und-fehler" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code> (Standard 3 s) und <code class="docutils literal notranslate"><span class="pre">retries</span></code> (Standard 3): ein Request ohne Antwort wird
+<code class="docutils literal notranslate"><span class="pre">retries</span></code> mal erneut gesendet, ein stummes Gerät kostet also <code class="docutils literal notranslate"><span class="pre">timeout</span> <span class="pre">*</span> <span class="pre">(retries</span> <span class="pre">+</span> <span class="pre">1)</span></code>
+Sekunden.</p></li>
+<li><p>Antwortet eine Unit nicht, oder meldet das Gateway, dass es sie nicht erreicht (Code 10, 11),
+wird sie für diesen Lesedurchlauf übersprungen, die anderen werden weiter gelesen. Die
+Verbindung wird neu aufgebaut, wenn außer den stummen keine Unit auf ihr geantwortet hat.</p></li>
+<li><p>Schreibzugriffe, die das Gerät oder Gateway mit „beschäftigt“ (Code 6) oder einem
+Gateway-Fehler (Code 10, 11) beantwortet, werden bis zu zweimal im Abstand von 0,15 s
+wiederholt. Andere Fehler werden sofort gemeldet.</p></li>
+<li><p>Wiederholt sich ein Fehler, werden die ersten 10 Meldungen geschrieben, die weiteren gezählt
+und nach einer Stunde (oder beim Stoppen des Plugins) zusammengefasst. Im Log-Level DEBUG wird
+jede Meldung geschrieben.</p></li>
+</ul>
+</section>
 </section>
 <section id="items-yaml">
 <h3>items.yaml<a class="headerlink" href="#items-yaml" title="Link to this heading"></a></h3>
@@ -7586,7 +7637,9 @@ Abschnitt mit <code class="docutils literal notranslate"><span class="pre">insta
 Pluggit-Profil, optionales TROVIS-557x-Profil, abgelehnte Register werden bis zur nächsten
 Verbindung nicht mehr gelesen, SunSpec-Reiter im Web Interface, Export eines
 SunSpec-Geräts als Item-Struct, <code class="docutils literal notranslate"><span class="pre">remark</span></code> an
-schreibbaren Profil-Registern, Profil-Export nur lesbar außer mit <code class="docutils literal notranslate"><span class="pre">--writable</span></code>.
+schreibbaren Profil-Registern, Profil-Export nur lesbar außer mit <code class="docutils literal notranslate"><span class="pre">--writable</span></code>,
+<code class="docutils literal notranslate"><span class="pre">timeout</span></code>, <code class="docutils literal notranslate"><span class="pre">retries</span></code>, <code class="docutils literal notranslate"><span class="pre">shared_bus</span></code>, Wiederholung abgewiesener Schreibzugriffe,
+zusammengefasste Fehlermeldungen.
 Ältere Änderungen siehe Dokumentation von modbus_tcp.</p>
 </dd>
 </dl>
