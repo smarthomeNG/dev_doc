@@ -2689,10 +2689,20 @@
 </ul>
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">traffic</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#voraussetzungen">Voraussetzungen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#anforderungen">Anforderungen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#beispiele">Beispiele</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#verwendung">Verwendung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#items">Items</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-destination">traffic_destination</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-origin">traffic_origin</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-mode">traffic_mode</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-avoid">traffic_avoid</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-value">traffic_value</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#struct">Struct</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#logiken">Logiken</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#web-interface">Web-Interface</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#umstieg-von-version-1">Umstieg von Version 1</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../vacations/user_doc.html">vacations</a><ul>
@@ -4776,10 +4786,20 @@
 </ul>
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">traffic</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#voraussetzungen">Voraussetzungen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#anforderungen">Anforderungen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#beispiele">Beispiele</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#verwendung">Verwendung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#items">Items</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-destination">traffic_destination</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-origin">traffic_origin</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-mode">traffic_mode</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-avoid">traffic_avoid</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#traffic-value">traffic_value</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#struct">Struct</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#logiken">Logiken</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#web-interface">Web-Interface</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#umstieg-von-version-1">Umstieg von Version 1</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../trovis557x/user_doc.html">trovis557x</a><ul>
@@ -7068,60 +7088,280 @@
              
   <section id="traffic">
 <span id="index-1"></span><span id="index-0"></span><h1>traffic<a class="headerlink" href="#traffic" title="Link to this heading"></a></h1>
-<p>Das Plugin fragt Reisezeiten und Streckeninformationen über die kostenlose
-<a class="reference external" href="https://developers.google.com/maps/documentation/directions/intro?hl=de#traffic-model">Google Directions API</a>
-ab. Die Zuordnung der Ergebnisse zu Items erfolgt über eigene Logiken.</p>
-<section id="voraussetzungen">
-<h2>Voraussetzungen<a class="headerlink" href="#voraussetzungen" title="Link to this heading"></a></h2>
-<p>Für den Zugriff auf die Google Directions API wird ein persönlicher API-Key benötigt (siehe oben
-verlinkte Google-Dokumentation). Das kostenlose Kontingent ist auf 2500 Anfragen pro Tag begrenzt.</p>
+<p>Das Plugin fragt Reisezeiten mit der aktuellen Verkehrslage, Entfernungen und Fahranweisungen über die
+<a class="reference external" href="https://developers.google.com/maps/documentation/routes">Google Routes API</a> ab.</p>
+<p>Routen werden an Items festgelegt: Ein Item mit <code class="docutils literal notranslate"><span class="pre">traffic_destination</span></code> oder <code class="docutils literal notranslate"><span class="pre">traffic_origin</span></code> ist eine Route.
+Es selbst und die Items darunter mit <code class="docutils literal notranslate"><span class="pre">traffic_value</span></code> erhalten die Werte der Route. Abgefragt wird eine Route, wenn ihr Item mit
+<code class="docutils literal notranslate"><span class="pre">traffic_value:</span> <span class="pre">update</span></code> auf <code class="docutils literal notranslate"><span class="pre">True</span></code> gesetzt wird, zum Beispiel per UZSU, <code class="docutils literal notranslate"><span class="pre">cycle</span></code> oder <code class="docutils literal notranslate"><span class="pre">crontab</span></code>. Logiken
+können außerdem beliebige Routen mit der Funktion <code class="docutils literal notranslate"><span class="pre">get_route_info()</span></code> abfragen.</p>
+<p>Die Abfragen laufen in einem eigenen Thread; ein Item-Update oder eine Logik wartet nicht auf die Antwort.
+Schlägt eine Abfrage fehl, behalten die Items ihre letzten Werte und das Item mit <code class="docutils literal notranslate"><span class="pre">traffic_value:</span> <span class="pre">error</span></code>
+erhält den Fehler. Ein Fehler wird einmal als Warnung protokolliert, Wiederholungen nur als Debug-Meldung.</p>
+<section id="anforderungen">
+<h2>Anforderungen<a class="headerlink" href="#anforderungen" title="Link to this heading"></a></h2>
+<p>Das Plugin benötigt einen API-Key eines Google-Cloud-Projekts, in dem die <strong>Routes API</strong> aktiviert ist. Die
+Directions API, die Version 1 des Plugins nutzte, kann Google in neuen Projekten nicht mehr aktivieren. Ein
+Key, der bisher nur für die Directions API freigegeben war, muss für die Routes API freigegeben werden.</p>
+<p>Die Routes API ist kostenpflichtig, enthält aber ein monatliches Freikontingent. Abfragen mit Verkehrslage
+(<code class="docutils literal notranslate"><span class="pre">drive</span></code> und <code class="docutils literal notranslate"><span class="pre">two_wheeler</span></code>) zählen zur SKU <em>Routes: Compute Routes Pro</em>. Die aktuellen Preise und
+Freikontingente stehen auf der
+<a class="reference external" href="https://developers.google.com/maps/billing-and-pricing/pricing">Preisseite der Google Maps Platform</a>.
+Jede Abfrage einer Route ist eine Anfrage, auch eine Abfrage im Web-Interface. Eine Route, die alle 10 Minuten
+abgefragt wird, braucht im Monat etwa 4.300 Anfragen. Es empfiehlt sich, im Google-Cloud-Projekt ein Limit für
+die Anfragen pro Tag zu setzen.</p>
 </section>
 <section id="konfiguration">
 <h2>Konfiguration<a class="headerlink" href="#konfiguration" title="Link to this heading"></a></h2>
-<p>Die Informationen zur Konfiguration des Plugins sind unter <a class="reference internal" href="../../plugins_doc/config/traffic.html"><span class="doc">Plugin ‚traffic‘ Konfiguration</span></a> beschrieben.</p>
+<p>Die Parameter sind auf der Seite mit den Konfigurationsinformationen des Plugins beschrieben.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">traffic</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">plugin_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traffic</span>
+<span class="w">    </span><span class="nt">apikey</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;API-Key&gt;</span>
+<span class="w">    </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">de</span>
+</pre></div>
+</div>
+<p>Fehlt bei einer Route <code class="docutils literal notranslate"><span class="pre">traffic_origin</span></code> oder <code class="docutils literal notranslate"><span class="pre">traffic_destination</span></code>, nutzt das Plugin dafür den Standort aus
+<code class="docutils literal notranslate"><span class="pre">etc/smarthome.yaml</span></code> (<code class="docutils literal notranslate"><span class="pre">lat</span></code> und <code class="docutils literal notranslate"><span class="pre">lon</span></code>): ohne <code class="docutils literal notranslate"><span class="pre">traffic_origin</span></code> als Start, ohne <code class="docutils literal notranslate"><span class="pre">traffic_destination</span></code>
+als Ziel. Das gilt auch für <code class="docutils literal notranslate"><span class="pre">get_route_info()</span></code> und die Abfrage im Web-Interface.</p>
+<p>Mit <code class="docutils literal notranslate"><span class="pre">pause_item</span></code> kann das Plugin über ein bool-Item angehalten (<code class="docutils literal notranslate"><span class="pre">True</span></code>) und wieder gestartet (<code class="docutils literal notranslate"><span class="pre">False</span></code>)
+werden. Solange es angehalten ist, fragt es keine Routen ab.</p>
 </section>
-<section id="beispiele">
-<h2>Beispiele<a class="headerlink" href="#beispiele" title="Link to this heading"></a></h2>
-<p>Das Plugin liefert keine vordefinierten Items, die Ergebnisse einer Routenabfrage werden über eine
-eigene Logik in selbst angelegte Items geschrieben. Ein möglicher Item-Aufbau:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">travel_info</span><span class="p">:</span>
+<section id="items">
+<h2>Items<a class="headerlink" href="#items" title="Link to this heading"></a></h2>
+<section id="traffic-destination">
+<h3>traffic_destination<a class="headerlink" href="#traffic-destination" title="Link to this heading"></a></h3>
+<p>Ziel der Route: eine Adresse (<code class="docutils literal notranslate"><span class="pre">Hauptmarkt</span> <span class="pre">1,</span> <span class="pre">Nürnberg</span></code>) oder Koordinaten <code class="docutils literal notranslate"><span class="pre">Breite,</span> <span class="pre">Länge</span></code>
+(<code class="docutils literal notranslate"><span class="pre">49.4539,</span> <span class="pre">11.0775</span></code>, auch als Liste <code class="docutils literal notranslate"><span class="pre">[49.4539,</span> <span class="pre">11.0775]</span></code>). Ohne Angabe der Standort aus
+<code class="docutils literal notranslate"><span class="pre">etc/smarthome.yaml</span></code>. Ein Item mit <code class="docutils literal notranslate"><span class="pre">traffic_destination</span></code> oder <code class="docutils literal notranslate"><span class="pre">traffic_origin</span></code> legt eine Route fest.</p>
+</section>
+<section id="traffic-origin">
+<h3>traffic_origin<a class="headerlink" href="#traffic-origin" title="Link to this heading"></a></h3>
+<p>Start der Route, wie <code class="docutils literal notranslate"><span class="pre">traffic_destination</span></code>. Ohne Angabe der Standort aus <code class="docutils literal notranslate"><span class="pre">etc/smarthome.yaml</span></code>.</p>
+</section>
+<section id="traffic-mode">
+<h3>traffic_mode<a class="headerlink" href="#traffic-mode" title="Link to this heading"></a></h3>
+<p>Verkehrsmittel der Route, ohne Angabe <code class="docutils literal notranslate"><span class="pre">drive</span></code>. Die Verkehrslage berücksichtigt die Routes API nur bei
+<code class="docutils literal notranslate"><span class="pre">drive</span></code> und <code class="docutils literal notranslate"><span class="pre">two_wheeler</span></code>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 80.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Wert</p></th>
+<th class="head"><p>Verkehrsmittel</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">drive</span></code></p></td>
+<td><p>Auto, mit Verkehrslage</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">two_wheeler</span></code></p></td>
+<td><p>Motorrad oder Roller, mit Verkehrslage</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bicycle</span></code></p></td>
+<td><p>Fahrrad</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">walk</span></code></p></td>
+<td><p>zu Fuß</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">transit</span></code></p></td>
+<td><p>öffentliche Verkehrsmittel</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="traffic-avoid">
+<h3>traffic_avoid<a class="headerlink" href="#traffic-avoid" title="Link to this heading"></a></h3>
+<p>Liste dessen, was die Route meidet: <code class="docutils literal notranslate"><span class="pre">tolls</span></code> (Maut), <code class="docutils literal notranslate"><span class="pre">highways</span></code> (Autobahnen), <code class="docutils literal notranslate"><span class="pre">ferries</span></code> (Fähren). Nur bei
+<code class="docutils literal notranslate"><span class="pre">drive</span></code> und <code class="docutils literal notranslate"><span class="pre">two_wheeler</span></code>.</p>
+</section>
+<section id="traffic-value">
+<h3>traffic_value<a class="headerlink" href="#traffic-value" title="Link to this heading"></a></h3>
+<p>Der Wert der Route, den das Item erhält. Die Route ist am Item selbst oder am nächsten Item darüber mit
+<code class="docutils literal notranslate"><span class="pre">traffic_origin</span></code> oder <code class="docutils literal notranslate"><span class="pre">traffic_destination</span></code> festgelegt.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 10.0%" />
+<col style="width: 65.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Wert</p></th>
+<th class="head"><p>Typ</p></th>
+<th class="head"><p>Inhalt</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">travel_time</span></code></p></td>
+<td><p>num</p></td>
+<td><p>Reisezeit in Sekunden, bei <code class="docutils literal notranslate"><span class="pre">drive</span></code> und <code class="docutils literal notranslate"><span class="pre">two_wheeler</span></code> mit der aktuellen Verkehrslage</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">travel_time_static</span></code></p></td>
+<td><p>num</p></td>
+<td><p>Reisezeit in Sekunden ohne Verkehrslage</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">delay</span></code></p></td>
+<td><p>num</p></td>
+<td><p>Verzögerung durch die Verkehrslage in Sekunden (<code class="docutils literal notranslate"><span class="pre">travel_time</span></code> - <code class="docutils literal notranslate"><span class="pre">travel_time_static</span></code>, mindestens 0)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distance</span></code></p></td>
+<td><p>num</p></td>
+<td><p>Entfernung in Metern</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">summary</span></code></p></td>
+<td><p>str</p></td>
+<td><p>Kurzbeschreibung der Route, z.B. <code class="docutils literal notranslate"><span class="pre">A3</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">warnings</span></code></p></td>
+<td><p>list</p></td>
+<td><p>Hinweise zur Route, z.B. Mautstrecken</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">instructions</span></code></p></td>
+<td><p>list</p></td>
+<td><p>Fahranweisungen</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">instructions_html</span></code></p></td>
+<td><p>str</p></td>
+<td><p>Fahranweisungen als HTML, je Anweisung ein Absatz</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">error</span></code></p></td>
+<td><p>str</p></td>
+<td><p>Fehler der letzten Abfrage, leer wenn sie geklappt hat</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">update</span></code></p></td>
+<td><p>bool</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code> fragt die Route ab; danach setzt das Plugin das Item auf <code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="struct">
+<h2>Struct<a class="headerlink" href="#struct" title="Link to this heading"></a></h2>
+<p>Das Struct <code class="docutils literal notranslate"><span class="pre">traffic.route</span></code> enthält für jeden Wert ein Item (<code class="docutils literal notranslate"><span class="pre">update</span></code>, <code class="docutils literal notranslate"><span class="pre">travel_time</span></code>,
+<code class="docutils literal notranslate"><span class="pre">travel_time_static</span></code>, <code class="docutils literal notranslate"><span class="pre">delay</span></code>, <code class="docutils literal notranslate"><span class="pre">distance</span></code>, <code class="docutils literal notranslate"><span class="pre">summary</span></code>, <code class="docutils literal notranslate"><span class="pre">warnings</span></code>, <code class="docutils literal notranslate"><span class="pre">instructions</span></code>,
+<code class="docutils literal notranslate"><span class="pre">instructions_html</span></code>, <code class="docutils literal notranslate"><span class="pre">error</span></code>). Das Item, das das Struct nutzt, legt mit <code class="docutils literal notranslate"><span class="pre">traffic_destination</span></code> und/oder
+<code class="docutils literal notranslate"><span class="pre">traffic_origin</span></code> die Route fest.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">verkehr</span><span class="p">:</span>
 
-    <span class="n">travel_time</span><span class="p">:</span>
-        <span class="nb">type</span><span class="p">:</span> <span class="n">num</span>
+<span class="w">    </span><span class="nt">arbeit</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">struct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traffic.route</span>
+<span class="w">        </span><span class="nt">traffic_destination</span><span class="p">:</span><span class="w"> </span><span class="s">'Hauptmarkt</span><span class="nv"> </span><span class="s">1,</span><span class="nv"> </span><span class="s">Nürnberg'</span>
 
-        <span class="n">in_traffic</span><span class="p">:</span>
-            <span class="nb">type</span><span class="p">:</span> <span class="n">num</span>
+<span class="w">        </span><span class="nt">update</span><span class="p">:</span>
+<span class="w">            </span><span class="c1"># werktags um 6:30 und 7:00 abfragen</span>
+<span class="w">            </span><span class="nt">crontab</span><span class="p">:</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'30</span><span class="nv"> </span><span class="s">6</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">0,1,2,3,4</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">1'</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'0</span><span class="nv"> </span><span class="s">7</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">0,1,2,3,4</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">1'</span>
 
-    <span class="n">travel_distance</span><span class="p">:</span>
-        <span class="nb">type</span><span class="p">:</span> <span class="n">num</span>
+<span class="w">        </span><span class="nt">minuten</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">num</span>
+<span class="w">            </span><span class="nt">eval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">round(sh...travel_time() / 60)</span>
+<span class="w">            </span><span class="nt">eval_trigger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">..travel_time</span>
 
-    <span class="n">travel_summary</span><span class="p">:</span>
-        <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span>
+<span class="w">    </span><span class="nt">oma</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">struct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traffic.route</span>
+<span class="w">        </span><span class="nt">traffic_origin</span><span class="p">:</span><span class="w"> </span><span class="s">'Bahnhofstraße</span><span class="nv"> </span><span class="s">5,</span><span class="nv"> </span><span class="s">Fürth'</span>
+<span class="w">        </span><span class="nt">traffic_destination</span><span class="p">:</span><span class="w"> </span><span class="s">'49.4539,</span><span class="nv"> </span><span class="s">11.0775'</span>
+<span class="w">        </span><span class="nt">traffic_avoid</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">highways</span>
 
-    <span class="n">start_address</span><span class="p">:</span>
-        <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span>
+<span class="w">    </span><span class="nt">heimweg</span><span class="p">:</span>
+<span class="w">        </span><span class="c1"># ohne traffic_destination: Ziel ist der Standort aus smarthome.yaml</span>
+<span class="w">        </span><span class="nt">struct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">traffic.route</span>
+<span class="w">        </span><span class="nt">traffic_origin</span><span class="p">:</span><span class="w"> </span><span class="s">'Hauptmarkt</span><span class="nv"> </span><span class="s">1,</span><span class="nv"> </span><span class="s">Nürnberg'</span>
+</pre></div>
+</div>
+<p>Mit <code class="docutils literal notranslate"><span class="pre">struct:</span> <span class="pre">uzsu.child</span></code> am Item <code class="docutils literal notranslate"><span class="pre">update</span></code> lassen sich die Abfragezeiten auch per UZSU in der Visu einstellen.
+<code class="docutils literal notranslate"><span class="pre">cycle:</span> <span class="pre">'600</span> <span class="pre">=</span> <span class="pre">1'</span></code> fragt die Route alle 10 Minuten ab.</p>
+<p>Ohne Struct reichen einzelne Items:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">arbeit</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">num</span>
+<span class="w">    </span><span class="nt">traffic_destination</span><span class="p">:</span><span class="w"> </span><span class="s">'Hauptmarkt</span><span class="nv"> </span><span class="s">1,</span><span class="nv"> </span><span class="s">Nürnberg'</span>
+<span class="w">    </span><span class="nt">traffic_value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">travel_time</span>
 
-    <span class="n">end_address</span><span class="p">:</span>
-        <span class="nb">type</span><span class="p">:</span> <span class="nb">str</span>
+<span class="w">    </span><span class="nt">abfragen</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bool</span>
+<span class="w">        </span><span class="nt">traffic_value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">update</span>
+<span class="w">        </span><span class="nt">enforce_updates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">        </span><span class="nt">cycle</span><span class="p">:</span><span class="w"> </span><span class="s">'900</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">1'</span>
 </pre></div>
 </div>
 </section>
-<section id="verwendung">
-<h2>Verwendung<a class="headerlink" href="#verwendung" title="Link to this heading"></a></h2>
-<p>Routeninformationen werden aus Logiken heraus über die Funktion <strong>get_route_info()</strong> abgefragt
-(Instanzname entsprechend der eigenen Konfiguration, Parameter siehe
-<a class="reference internal" href="../../plugins_doc/config/traffic.html"><span class="doc">Plugin ‚traffic‘ Konfiguration</span></a>). Zurückgegeben wird ein dict (bei <code class="docutils literal notranslate"><span class="pre">alternatives=True</span></code> eine
-Liste von dicts) mit Routeninformationen, u.a. <strong>distance</strong> (in Metern), <strong>duration</strong> (in Sekunden)
-und <strong>summary</strong>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">route</span> <span class="o">=</span> <span class="n">sh</span><span class="o">.</span><span class="n">traffic</span><span class="o">.</span><span class="n">get_route_info</span><span class="p">(</span><span class="n">sh</span><span class="o">.</span><span class="n">_lat</span> <span class="o">+</span> <span class="s1">','</span> <span class="o">+</span> <span class="n">sh</span><span class="o">.</span><span class="n">_lon</span><span class="p">,</span> <span class="s1">'Berlin'</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">'now'</span><span class="p">,</span> <span class="s1">'driving'</span><span class="p">)</span>
-<span class="n">sh</span><span class="o">.</span><span class="n">travel_info</span><span class="o">.</span><span class="n">travel_time</span><span class="p">(</span><span class="n">route</span><span class="p">[</span><span class="s1">'duration'</span><span class="p">])</span>
-<span class="n">sh</span><span class="o">.</span><span class="n">travel_info</span><span class="o">.</span><span class="n">travel_time</span><span class="o">.</span><span class="n">in_traffic</span><span class="p">(</span><span class="n">route</span><span class="p">[</span><span class="s1">'duration_in_traffic'</span><span class="p">])</span>
-<span class="n">sh</span><span class="o">.</span><span class="n">travel_info</span><span class="o">.</span><span class="n">travel_distance</span><span class="p">(</span><span class="n">route</span><span class="p">[</span><span class="s1">'distance'</span><span class="p">])</span>
-<span class="n">sh</span><span class="o">.</span><span class="n">travel_info</span><span class="o">.</span><span class="n">travel_summary</span><span class="p">(</span><span class="n">route</span><span class="p">[</span><span class="s1">'summary'</span><span class="p">])</span>
-<span class="n">sh</span><span class="o">.</span><span class="n">travel_info</span><span class="o">.</span><span class="n">start_address</span><span class="p">(</span><span class="n">route</span><span class="p">[</span><span class="s1">'start_address'</span><span class="p">])</span>
-<span class="n">sh</span><span class="o">.</span><span class="n">travel_info</span><span class="o">.</span><span class="n">end_address</span><span class="p">(</span><span class="n">route</span><span class="p">[</span><span class="s1">'end_address'</span><span class="p">])</span>
+<section id="logiken">
+<h2>Logiken<a class="headerlink" href="#logiken" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_route_info(origin,</span> <span class="pre">destination,</span> <span class="pre">alternatives=False,</span> <span class="pre">departure_time='now',</span> <span class="pre">mode='driving')</span></code> fragt eine
+beliebige Route ab, wie in Version 1 des Plugins. Die Funktion wartet auf die Antwort und liefert ein dict:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Schlüssel</p></th>
+<th class="head"><p>Inhalt</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distance</span></code></p></td>
+<td><p>Entfernung in Metern</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">duration</span></code></p></td>
+<td><p>Reisezeit in Sekunden ohne Verkehrslage</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">duration_in_traffic</span></code></p></td>
+<td><p>Reisezeit in Sekunden mit Verkehrslage, nur bei <code class="docutils literal notranslate"><span class="pre">driving</span></code> (<code class="docutils literal notranslate"><span class="pre">drive</span></code>) und <code class="docutils literal notranslate"><span class="pre">two_wheeler</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">summary</span></code></p></td>
+<td><p>Kurzbeschreibung der Route</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">instructions</span></code>, <code class="docutils literal notranslate"><span class="pre">html_instructions</span></code></p></td>
+<td><p>Fahranweisungen als Liste und als HTML</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">warnings</span></code>, <code class="docutils literal notranslate"><span class="pre">html_warnings</span></code></p></td>
+<td><p>Hinweise als Liste und als HTML</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">start_address</span></code>, <code class="docutils literal notranslate"><span class="pre">end_address</span></code></p></td>
+<td><p>Start und Ziel wie angegeben</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">start_location_lat</span></code>, <code class="docutils literal notranslate"><span class="pre">start_location_lon</span></code>, <code class="docutils literal notranslate"><span class="pre">end_location_lat</span></code>, <code class="docutils literal notranslate"><span class="pre">end_location_lon</span></code></p></td>
+<td><p>Koordinaten von Start und Ziel</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">copyrights</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Google</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Mit <code class="docutils literal notranslate"><span class="pre">alternatives=True</span></code> liefert die Funktion eine Liste mit der Route und ihren Alternativen. Findet die
+Routes API keine Route, ist das Ergebnis leer (<code class="docutils literal notranslate"><span class="pre">{}</span></code> bzw. <code class="docutils literal notranslate"><span class="pre">[]</span></code>); bei einem Fehler ist es <code class="docutils literal notranslate"><span class="pre">None</span></code> und der
+Fehler steht im Log. <code class="docutils literal notranslate"><span class="pre">departure_time</span></code> ist <code class="docutils literal notranslate"><span class="pre">'now'</span></code> oder die Abfahrtszeit in Sekunden seit dem 1.1.1970 (UTC).
+<code class="docutils literal notranslate"><span class="pre">mode</span></code> ist <code class="docutils literal notranslate"><span class="pre">driving</span></code>, <code class="docutils literal notranslate"><span class="pre">walking</span></code>, <code class="docutils literal notranslate"><span class="pre">bicycling</span></code>, <code class="docutils literal notranslate"><span class="pre">transit</span></code> oder ein Wert von <code class="docutils literal notranslate"><span class="pre">traffic_mode</span></code>.</p>
+<p>Eine Logik kann auch eine Route der Items abfragen: Sie setzt das Item mit <code class="docutils literal notranslate"><span class="pre">traffic_value:</span> <span class="pre">update</span></code> auf <code class="docutils literal notranslate"><span class="pre">True</span></code>
+und wartet, bis das Plugin es auf <code class="docutils literal notranslate"><span class="pre">False</span></code> zurücksetzt. Dann sind alle Werte der Abfrage gesetzt, bei einem Fehler
+das Item mit <code class="docutils literal notranslate"><span class="pre">traffic_value:</span> <span class="pre">error</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">route</span> <span class="o">=</span> <span class="n">sh</span><span class="o">.</span><span class="n">traffic</span><span class="o">.</span><span class="n">get_route_info</span><span class="p">(</span><span class="s1">'49.4520, 11.0767'</span><span class="p">,</span> <span class="s1">'Hauptmarkt 1, Nürnberg'</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">route</span><span class="p">:</span>
+    <span class="n">sh</span><span class="o">.</span><span class="n">verkehr</span><span class="o">.</span><span class="n">reisezeit</span><span class="p">(</span><span class="n">route</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'duration_in_traffic'</span><span class="p">,</span> <span class="n">route</span><span class="p">[</span><span class="s1">'duration'</span><span class="p">]))</span>
 </pre></div>
 </div>
+</section>
+<section id="web-interface">
+<h2>Web-Interface<a class="headerlink" href="#web-interface" title="Link to this heading"></a></h2>
+<p>Der Kopf zeigt die Sprache, den Timeout und die Zahl der Anfragen an die Routes API seit Mitternacht.</p>
+<p>Der Reiter <strong>Routen</strong> listet alle Routen mit Start, Ziel, Verkehrsmittel, dem Ergebnis der letzten Abfrage und
+einem etwaigen Fehler. <strong>Abfragen</strong> fragt eine Route sofort ab.</p>
+<p>Im Reiter <strong>Route testen</strong> lässt sich eine beliebige Route abfragen, ohne Items anzulegen.</p>
+</section>
+<section id="umstieg-von-version-1">
+<h2>Umstieg von Version 1<a class="headerlink" href="#umstieg-von-version-1" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Das Plugin nutzt die Routes API statt der Directions API. Der API-Key muss für die Routes API freigegeben sein.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_route_info()</span></code> liefert dieselben Schlüssel wie bisher. <code class="docutils literal notranslate"><span class="pre">copyrights</span></code> ist <code class="docutils literal notranslate"><span class="pre">Google</span></code>,
+<code class="docutils literal notranslate"><span class="pre">start_address</span></code> und <code class="docutils literal notranslate"><span class="pre">end_address</span></code> sind der angegebene Start und das angegebene Ziel, da die Routes API
+keine Adressen liefert.</p></li>
+<li><p>Statt einer Logik, die <code class="docutils literal notranslate"><span class="pre">get_route_info()</span></code> aufruft und Items setzt, können die Routen an Items festgelegt
+werden (siehe <a class="reference internal" href="#items">Items</a> und <a class="reference internal" href="#struct">Struct</a>).</p></li>
+</ul>
 </section>
 </section>
 

@@ -23,12 +23,14 @@ Im folgenden sind etwaige Anforderungen und unterstützte Hardware beschrieben. 
 
 Es handelt sich bei diesem Plugin um ein **web Plugin**.
 
+**ACHTUNG**: Dieses Plugin ist als develop gekennzeichnet. Es kann daher sein, dass es                  noch nicht sämtliche Funktionen unterstützt oder noch fehlerhaft ist.
+
 
 
 Beschreibung
 ============
 
-Abfrage der Reisezeit über die kostenlose Google Directions API. Für einen eigenen Key siehe https://developers.google.com/maps/documentation/directions/intro?hl=de#traffic-model.
+Reisezeit mit aktueller Verkehrslage und Routen über die Google Routes API
 
 
 Anforderungen
@@ -37,7 +39,7 @@ Anforderungen
 
 
 
- - Minimum SmartHomeNG Version: **1.5**
+ - Minimum SmartHomeNG Version: **2.0.0**
 
 Konfiguration
 =============
@@ -58,7 +60,7 @@ apikey
 ======
 
 
-Persönlicher API Key für die kostenlose "Google Directions API". Für einen eigenen Key siehe https://developers.google.com/maps/documentation/directions/intro?hl=de#traffic-model.
+API-Key eines Google-Cloud-Projekts, in dem die Routes API aktiviert ist
 
  - Datentyp: **str**
 
@@ -67,11 +69,32 @@ language
 ========
 
 
-(optional) Sprache, in der bspw. Routinganweisungen bezogen werden sollen. Default: deutsch.
+Sprache der Fahranweisungen und Hinweise (Sprachcode wie "de" oder "en")
 
  - Datentyp: **str**
  - Standardwert: **de**
 
+
+pause_item
+==========
+
+
+Item, um die Ausführung des Plugins zu steuern
+
+ - Datentyp: **str**
+
+
+timeout
+=======
+
+
+Sekunden, die auf eine Antwort der Routes API gewartet wird
+
+ - Datentyp: **num**
+ - Standardwert: **10**
+
+ - Minimalwert: **1**
+ - Maximalwert: **60**
 
 ==============
 Item Attribute
@@ -80,7 +103,72 @@ Item Attribute
 
 Das Plugin unterstützt folgende Item Attribute, die in den Dateien im Verzeichnis  ``../items`` verwendet werden:
 
-**Keine**
+
+traffic_avoid
+=============
+
+
+Was die Route meidet: "tolls" (Maut), "highways" (Autobahnen), "ferries" (Fähren). Nur für drive und two_wheeler, nur an einem Item, das eine Route festlegt.
+
+ - Datentyp: **list**
+
+
+traffic_destination
+===================
+
+
+Ziel der Route: Adresse oder Koordinaten "Breite, Länge". Ohne Angabe der Standort aus smarthome.yaml (lat, lon). Ein Item mit traffic_destination oder traffic_origin legt eine Route fest; es und die Items darunter mit traffic_value erhalten ihre Werte.
+
+ - Datentyp: **str**
+
+
+traffic_mode
+============
+
+
+Verkehrsmittel der Route, ohne Angabe "drive". Nur an einem Item, das eine Route festlegt (traffic_origin oder traffic_destination).
+
+ - Datentyp: **str**
+
+ - Mögliche Werte:
+
+   - **drive**
+   - **two_wheeler**
+   - **bicycle**
+   - **walk**
+   - **transit**
+
+
+traffic_origin
+==============
+
+
+Start der Route: Adresse oder Koordinaten "Breite, Länge". Ohne Angabe der Standort aus smarthome.yaml (lat, lon). Ein Item mit traffic_origin oder traffic_destination legt eine Route fest.
+
+ - Datentyp: **str**
+
+
+traffic_value
+=============
+
+
+Wert der Route, den das Item erhält. Die Route ist am Item selbst oder am nächsten Item darüber mit traffic_origin oder traffic_destination festgelegt.
+
+ - Datentyp: **str**
+
+ - Mögliche Werte:
+
+   - **travel_time**
+   - **travel_time_static**
+   - **delay**
+   - **distance**
+   - **summary**
+   - **warnings**
+   - **instructions**
+   - **instructions_html**
+   - **error**
+   - **update**
+
 
 ============
 Item-Structs
@@ -89,7 +177,24 @@ Item-Structs
 
 Das Plugin stellt die folgenden Item-Structs zur Verfügung. Diese Informationen sind aus der `plugin.yaml` entnommen und möglicherweise nicht vollständig.
 
-**Keine**
+
+route
+=====
+
+
+.. treeview::
+     - :dir:`folder` **route** (`foo`, ---)
+         - :dir:`file` **update** (`bool`, True fragt die Route ab, z.B. per UZSU, cycle oder crontab; danach setzt das Plugin False)
+         - :dir:`file` **travel_time** (`num`, Reisezeit in Sekunden, bei drive und two_wheeler mit aktueller Verkehrslage)
+         - :dir:`file` **travel_time_static** (`num`, Reisezeit in Sekunden ohne Verkehrslage)
+         - :dir:`file` **delay** (`num`, Verzögerung durch die Verkehrslage in Sekunden)
+         - :dir:`file` **distance** (`num`, Entfernung in Metern)
+         - :dir:`file` **summary** (`str`, Kurzbeschreibung der Route)
+         - :dir:`file` **warnings** (`list`, Hinweise zur Route)
+         - :dir:`file` **instructions** (`list`, Fahranweisungen)
+         - :dir:`file` **instructions_html** (`str`, Fahranweisungen als HTML)
+         - :dir:`file` **error** (`str`, Fehler der letzten Abfrage, leer wenn sie geklappt hat)
+
 
 ===============
 Logik Parameter
@@ -108,40 +213,43 @@ Plugin Functions
 Das Plugin verfügt über folgende öffentliche Funktionen, die z.B. in Logiken aufgerufen werden können.
 
 
-get_route_info(origin, destination, alternatives, departure_time, mode)
-=======================================================================
+get_route_info(origin, destination, alternatives=False, departure_time= 'now', mode= 'driving')
+===============================================================================================
 
 
-Ermittelt Infos zu einer Fahrtroute via Google Directions.
+Fragt eine Route ab, wie in Version 1 des Plugins. Liefert u.a. distance (Meter), duration (Sekunden ohne Verkehrslage), duration_in_traffic (Sekunden, nur bei drive und two_wheeler), summary, warnings, instructions; leer, wenn es keine Route gibt, None bei Fehlern.
 
  - Ergebnistyp der Funktion: **dict**
 
 **Parameter:**
 
 **origin**
-    Startpunkt der Route, kann eine Adresse, Geokoordinaten, etc. sein.
+    Start der Route: Adresse, Koordinaten "Breite, Länge" oder ein Paar von Zahlen; None oder leer für den Standort aus smarthome.yaml
 
     - Datentyp: **str**
 
 **destination**
-    Ziel der Route, kann eine Adresse, Geokoordinaten, etc. sein.
+    Ziel der Route, wie origin
 
     - Datentyp: **str**
 
 **alternatives**
-    Rückgabe alternativer Routen. Default: False
+    True liefert eine Liste mit den alternativen Routen
 
     - Datentyp: **bool**
+    - Standardwert: **False**
 
 **departure_time**
-    Spezifiziert die gewünschte Abfahrtszeit als Timestamp (Sekunden seit 1.1.1970 UTC). Alternativ kann 'now' für den aktuellen Zeitpunkt gesetzt werden. Default: 'now'.
+    "now" oder die Abfahrtszeit in Sekunden seit dem 1.1.1970 (UTC); eine vergangene Zeit gilt als "now"
 
     - Datentyp: **str**
+    - Standardwert: **now**
 
 **mode**
-    Travel Mode, mögliche Werte 'driving', 'walking', 'bicycling', 'transit'. Default: 'driving'.
+    Verkehrsmittel: "driving", "walking", "bicycling", "transit" oder ein Wert von traffic_mode
 
     - Datentyp: **str**
+    - Standardwert: **driving**
 
 
 .. [#f1] Diese Seite wurde aus den Metadaten des Plugins erzeugt.
