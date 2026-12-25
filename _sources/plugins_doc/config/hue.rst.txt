@@ -80,7 +80,7 @@ default_transitionTime
 ======================
 
 
-Zeitraum zwischen den den Checks der Leuchten durch die HUE Bridge selbst
+Zeit in Sekunden, die eine Lampe für den Übergang zu einem neu gesetzten Wert benötigt, wenn am Item kein hue_transitionTime gesetzt ist
 
  - Datentyp: **float**
  - Standardwert: **0.4**
@@ -103,7 +103,7 @@ hue_port
 Port für die the Philips HUE Bridge
 
  - Datentyp: **list(int)**
- - Standardwert: **80**
+ - Standardwert: **[80]**
 
  - Minimalwert: **0**
 
@@ -128,7 +128,7 @@ hue_bridge_id
 =============
 
 
-
+Nummer der Bridge (beginnend bei 0) entsprechend der Position in den Listen hue_ip, hue_port und hue_user. Kann auch an einem übergeordneten Item gesetzt werden. Ohne Angabe gilt 0
 
  - Datentyp: **num**
 
@@ -137,7 +137,7 @@ hue_dim_max
 ===========
 
 
-
+Maximalwert beim Dimmen des übergeordneten Items über KNX DPT3. Ohne dieses Attribut ist das DPT3-Dimmen nicht aktiv
 
  - Datentyp: **num**
 
@@ -146,7 +146,7 @@ hue_dim_step
 ============
 
 
-
+Schrittweite je Dimmschritt beim DPT3-Dimmen. Fehlt das Attribut bei gesetztem hue_dim_max, wird 25 verwendet und eine Warnung geloggt
 
  - Datentyp: **num**
 
@@ -155,7 +155,7 @@ hue_dim_time
 ============
 
 
-
+Zeit je Dimmschritt in Sekunden beim DPT3-Dimmen. Fehlt das Attribut bei gesetztem hue_dim_max, wird 1 verwendet und eine Warnung geloggt
 
  - Datentyp: **num**
 
@@ -164,7 +164,7 @@ hue_group_id
 ============
 
 
-
+Nummer der Gruppe auf der Bridge (beginnend bei 1). Kann auch an einem übergeordneten Item gesetzt werden. Ohne Angabe gilt 1
 
  - Datentyp: **num**
 
@@ -173,7 +173,7 @@ hue_lamp_id
 ===========
 
 
-
+Nummer der Lampe auf der Bridge (beginnend bei 1). Kann auch an einem übergeordneten Item gesetzt werden. Für Lampen-Items erforderlich
 
  - Datentyp: **num**
 
@@ -182,7 +182,7 @@ hue_lamp_type
 =============
 
 
-
+Lampentyp für die Farbraumberechnung von col_r, col_g und col_b: 0 = Hue Bulb, 1 = LivingColors Bloom, Aura und Iris. Kann auch an einem übergeordneten Item gesetzt werden. Ohne Angabe gilt 0
 
  - Datentyp: **num**
 
@@ -191,7 +191,7 @@ hue_listen
 ==========
 
 
-
+Name des Statuswerts, der von der Lampe oder der Bridge gelesen und in das Item geschrieben wird, z.B. on, bri, hue, sat, ct, reachable oder errorstatus
 
  - Datentyp: **str**
 
@@ -200,7 +200,7 @@ hue_listen_group
 ================
 
 
-
+Name des Statuswerts, der von der Gruppe gelesen und in das Item geschrieben wird, z.B. on, bri, hue, sat oder ct
 
  - Datentyp: **str**
 
@@ -209,7 +209,7 @@ hue_send
 ========
 
 
-
+Name des Werts, der bei Änderung des Items an die Lampe gesendet wird, z.B. on, bri, hue, sat, ct, col_r, col_g oder col_b. Mit scene wird die Szene der Bridge aktiviert, deren Name im Item steht
 
  - Datentyp: **str**
 
@@ -218,7 +218,7 @@ hue_send_group
 ==============
 
 
-
+Name des Werts, der bei Änderung des Items an die Gruppe gesendet wird, z.B. on, bri, hue, sat oder ct
 
  - Datentyp: **str**
 
@@ -227,7 +227,7 @@ hue_transitionTime
 ==================
 
 
-Zeit in Zehntelsekunden, die die Lampe für den Übergang zu einem neu gesetzten Wert benötigt (Interpolation durch die Bridge selbst). Nur schreibbar. Ohne dieses Attribut gilt der Plugin-Parameter default_transitionTime.
+Zeit in Sekunden, die die Lampe für den Übergang zu einem neu gesetzten Wert benötigt (Interpolation durch die Bridge selbst). Nur schreibbar. Ohne dieses Attribut gilt der Plugin-Parameter default_transitionTime.
 
  - Datentyp: **num**
 
@@ -257,6 +257,39 @@ Plugin Functions
 
 Das Plugin verfügt über folgende öffentliche Funktionen, die z.B. in Logiken aufgerufen werden können.
 
-Keine Funktionen in den Metadaten beschrieben - **Bitte in der README nachsehen** (siehe Fußnote)
+
+authorizeuser(hueBridgeId= '0')
+===============================
+
+
+Autorisiert den in hue_user konfigurierten Benutzer an der angegebenen Bridge. Der Link-Button auf der Bridge muss vorher gedrückt werden. Liefert die Antwort der Bridge oder bei einem Fehler einen Text
+
+ - Ergebnistyp der Funktion: **foo**
+
+**Parameter:**
+
+**hueBridgeId**
+    Nummer der Bridge (beginnend bei 0)
+
+    - Datentyp: **str**
+    - Standardwert: **0**
+
+
+get_config(hueBridgeId= '0')
+============================
+
+
+Schreibt die auf der Bridge gespeicherten Szenen und Gruppen in den Log (Level warning) und gibt die Gruppen zurück
+
+ - Ergebnistyp der Funktion: **dict**
+
+**Parameter:**
+
+**hueBridgeId**
+    Nummer der Bridge (beginnend bei 0)
+
+    - Datentyp: **str**
+    - Standardwert: **0**
+
 
 .. [#f1] Diese Seite wurde aus den Metadaten des Plugins erzeugt.
