@@ -2740,6 +2740,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#aufruf-des-webinterfaces">Aufruf des Webinterfaces</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#beispiele">Beispiele</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#item-sets-auflisten">Item-Sets auflisten</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../wettercom/user_doc.html">wettercom</a><ul>
@@ -4932,6 +4933,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#aufruf-des-webinterfaces">Aufruf des Webinterfaces</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#beispiele">Beispiele</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#item-sets-auflisten">Item-Sets auflisten</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../wettercom/user_doc.html">wettercom</a><ul>
@@ -7058,11 +7060,19 @@
              
   <section id="webservices">
 <span id="index-2"></span><span id="index-1"></span><span id="index-0"></span><h1>webservices<a class="headerlink" href="#webservices" title="Link to this heading"></a></h1>
-<p>Das Webservices Plugin stellt ein REST basiertes API für SmartHomeNG bereit.
-Es werden PUT und GET Kommandos unterstützt.</p>
+<p>Das Webservices Plugin stellt Schnittstellen zum Abfragen und Ändern von Itemwerten bereit.
+Das Webinterface enthält eine REST-API-Referenz mit Methoden, Pfaden und
+Anfrage-/Antwortinformationen. Über <strong>Try it out</strong> können Anfragen direkt im Browser ausgeführt
+werden; schreibende oder anderweitig zustandsändernde Anfragen müssen bestätigt werden. Für jede
+ausgeführte Anfrage werden die Antwort und ein cURL-Beispiel für eine POSIX-Shell angezeigt.
+Das Service-Passwort wird nicht im Beispiel angezeigt; cURL fragt es bei Bedarf ab. REST und
+das einfache Webservice-Interface haben jeweils einen eigenen Tab mit einklappbaren Testformularen.
+Das einfache Interface kann Itemwerte auch über GET-Anfragen ändern. Im Tab <strong>Item-Sets</strong> sind
+alle konfigurierten Sets mit ihren Items sichtbar. Die Auswahlfelder der Testformulare enthalten
+beim Laden des Webinterfaces verfügbare Items und Sets.</p>
 <section id="anforderungen">
 <h2>Anforderungen<a class="headerlink" href="#anforderungen" title="Link to this heading"></a></h2>
-<p>Das Plugin benötigt CherryPy um zu laufen, sowie ein konfiguriertes http Modul in SmartHomeNG.
+<p>Das Plugin benötigt SmartHomeNG 2.0.0 oder neuer, CherryPy sowie ein konfiguriertes http Modul.
 Grundsätzlich ist das http Modul in SmartHomeNG bereits konfiguriert. Die Konfiguration kann über das
 Admin Interface geändert werden oder durch direkte Änderung in der Datei <code class="docutils literal notranslate"><span class="pre">etc/module.yaml</span></code> jeweils mit anschließendem
 Neustart von SmartHomeNG.</p>
@@ -7172,7 +7182,8 @@ Itemwert ändern (HTTP PUT)</label><div class="sd-tab-content docutils" id="sd-t
 Für boolsche Items können die Integer Werte 0 und 1, aber auch „yes“, „no“, „y“, „n“, „true“ für <strong>Wahr</strong> oder
 „false“, „t“, „f“, „on“, „off“ für <strong>Falsch</strong> genutzt werden.
 Zeichenketten oder Boolesche Werte als Zeichenkettendarstellung müssen in doppelte Hochkommata eingeschlossen werden „…“.</p>
-<p>Es muss sichergestellt sein, das im <strong>HTTP HEADER</strong> der <code class="docutils literal notranslate"><span class="pre">Content-Type:</span> <span class="pre">application/json</span></code> gesetzt ist.</p>
+<p>Es muss sichergestellt sein, das im <strong>HTTP HEADER</strong> der <code class="docutils literal notranslate"><span class="pre">Content-Type:</span> <span class="pre">application/json</span></code> gesetzt ist.
+Bei Erfolg ist die Antwort <code class="docutils literal notranslate"><span class="pre">null</span></code> (JSON); bei einem ungültigen Item oder Wert wird ein Fehlerobjekt zurückgegeben.</p>
 <p><code class="docutils literal notranslate"><span class="pre">http://\&lt;SmartHomeNG</span> <span class="pre">IP\&gt;:\&lt;http_modul_services_port\&gt;/rest/items/\&lt;item_pfad\&gt;</span></code></p>
 <p>Beispielsweise könnte ein HTTP PUT Request mit 0 als Argument <code class="docutils literal notranslate"><span class="pre">http://192.168.1.1:8384/rest/items/office.light</span></code> das Licht ausschalten.</p>
 </div>
@@ -7180,6 +7191,7 @@ Zeichenketten oder Boolesche Werte als Zeichenkettendarstellung müssen in doppe
 <label aria-controls="sd-tab-item-8-content" class="sd-tab-label" for="sd-tab-item-8">
 Itemwert ändern (HTTP POST)</label><div class="sd-tab-content docutils" id="sd-tab-item-8-content">
 <p>Ein HTTP POST Request an die URL setzt den Wert eines Items genauso, wie beim HTTP PUT. Dabei werden nur Items der Typen String, Numerisch und Boolean.
+Bei Erfolg ist die Antwort <code class="docutils literal notranslate"><span class="pre">null</span></code> (JSON); bei einem ungültigen Item oder Wert wird ein Fehlerobjekt zurückgegeben.
 Der HTTP POST Request legt derzeit noch keine neuen Items an, wie man das bei REST eigentlich erwarten würde.
 Für boolsche Werte können Ganzzahlwerte  0 und 1 benutzt werden oder aber auch „yes“, „no“, „y“, „n“, „true“ für <strong>Wahr</strong> oder
 „false“, „t“, „f“, „on“, „off“ für <strong>Falsch</strong> genutzt werden.
@@ -7218,6 +7230,11 @@ aufgerufen werden.</p>
 <p>Oben rechts werden allgemeine Parameter zum Plugin angezeigt.</p>
 <p>Im unteren Teil werden die Items angezeigt, die per REST Interface abgefragt werden können:</p>
 <img alt="../../_images/webif18.jpg" class="screenshot" src="../../_images/webif18.jpg" />
+</section>
+<section id="item-sets-auflisten">
+<h2>Item-Sets auflisten<a class="headerlink" href="#item-sets-auflisten" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/rest/itemsets</span></code> liefert eine alphabetisch sortierte JSON-Liste der konfigurierten
+Item-Set-Namen. Die Authentifizierung richtet sich nach <code class="docutils literal notranslate"><span class="pre">use_service_auth</span></code>.</p>
 </section>
 </section>
 
