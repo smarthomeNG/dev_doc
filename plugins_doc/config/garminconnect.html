@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plugin ‚garminconnect‘ Konfiguration &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 28. Dezember 2026, commit f99308a) Dokumentation</title>
+  <title>Plugin ‚garminconnect‘ Konfiguration &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 29. Dezember 2026, commit f99308a) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=2c1e2a14"></script>
+      <script src="../../_static/documentation_options.js?v=db4908b9"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -2411,6 +2411,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/bark/user_doc.html#umstieg-vom-prowl-plugin">Umstieg vom prowl Plugin</a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html">garminconnect</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#konfiguration">Konfiguration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#items">Items</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#webinterface">Webinterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#plugin-funktionen">Plugin-Funktionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html">homeconnect</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#voraussetzungen">Voraussetzungen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#konfiguration">Konfiguration</a></li>
@@ -3332,6 +3337,11 @@
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/fronius/user_doc.html#web-interface">Web Interface</a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html">garminconnect</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#konfiguration">Konfiguration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#items">Items</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#webinterface">Webinterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#plugin-funktionen">Plugin-Funktionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html">githubplugin</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#anforderungen">Anforderungen</a><ul>
@@ -7070,6 +7080,7 @@
 <blockquote>
 <div><ul class="simple">
 <li><p>Minimum SmartHomeNG Version: <strong>1.6</strong></p></li>
+<li><p>Minimum Python Version: <strong>3.12</strong></p></li>
 </ul>
 </div></blockquote>
 </section>
@@ -7081,6 +7092,16 @@
 <section id="parameter">
 <h1>Parameter<a class="headerlink" href="#parameter" title="Link to this heading"></a></h1>
 <p>Das Plugin verfügt über folgende Parameter, die in der Datei <code class="docutils literal notranslate"><span class="pre">../etc/plugin.yaml</span></code> konfiguriert werden:</p>
+<section id="cycle">
+<h2>cycle<a class="headerlink" href="#cycle" title="Link to this heading"></a></h2>
+<p>Intervall in Sekunden zwischen zwei Abfragen der Garmin-Daten.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Datentyp: <strong>int</strong></p></li>
+<li><p>Standardwert: <strong>1800</strong></p></li>
+</ul>
+</div></blockquote>
+</section>
 <section id="email">
 <h2>email<a class="headerlink" href="#email" title="Link to this heading"></a></h2>
 <p>E-Mail des Garmin Connect Users.</p>
@@ -7113,12 +7134,135 @@
 <section id="item-attribute">
 <h1>Item Attribute<a class="headerlink" href="#item-attribute" title="Link to this heading"></a></h1>
 <p>Das Plugin unterstützt folgende Item Attribute, die in den Dateien im Verzeichnis  <code class="docutils literal notranslate"><span class="pre">../items</span></code> verwendet werden:</p>
-<p><strong>Keine</strong></p>
+<section id="garmin">
+<h2>garmin<a class="headerlink" href="#garmin" title="Link to this heading"></a></h2>
+<p>Tages- oder Gesamtwert, der dem Item zugewiesen wird.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Datentyp: <strong>str</strong></p></li>
+<li><p>Mögliche Werte:</p>
+<ul>
+<li><p><strong>activities</strong></p></li>
+<li><p><strong>total_kilocalories</strong></p></li>
+<li><p><strong>active_kilocalories</strong></p></li>
+<li><p><strong>total_steps</strong></p></li>
+<li><p><strong>total_distance_meters</strong></p></li>
+<li><p><strong>highly_active_seconds</strong></p></li>
+<li><p><strong>active_seconds</strong></p></li>
+<li><p><strong>moderately_active_seconds</strong></p></li>
+<li><p><strong>sedentary_seconds</strong></p></li>
+<li><p><strong>sleeping_seconds</strong></p></li>
+<li><p><strong>average_stress_level</strong></p></li>
+<li><p><strong>resting_heart_rate</strong></p></li>
+<li><p><strong>min_heart_rate</strong></p></li>
+<li><p><strong>max_heart_rate</strong></p></li>
+<li><p><strong>lifetime_distance_meters</strong></p></li>
+<li><p><strong>lifetime_kilocalories</strong></p></li>
+<li><p><strong>lifetime_steps</strong></p></li>
+<li><p><strong>lifetime_active_days</strong></p></li>
+<li><p><strong>lifetime_activity_distance_sum</strong></p></li>
+<li><p><strong>lifetime_activity_distance_avg</strong></p></li>
+<li><p><strong>lifetime_activity_duration_sum</strong></p></li>
+<li><p><strong>lifetime_activity_duration_avg</strong></p></li>
+<li><p><strong>lifetime_activity_calories_sum</strong></p></li>
+<li><p><strong>lifetime_activity_calories_avg</strong></p></li>
+<li><p><strong>lifetime_activity_elevationGain_sum</strong></p></li>
+<li><p><strong>lifetime_activity_elevationGain_avg</strong></p></li>
+<li><p><strong>lifetime_activity_movingDuration_sum</strong></p></li>
+<li><p><strong>lifetime_activity_movingDuration_avg</strong></p></li>
+<li><p><strong>lifetime_activity_avgHr_avg</strong></p></li>
+<li><p><strong>lifetime_activity_cycling_count</strong></p></li>
+<li><p><strong>lifetime_activity_running_count</strong></p></li>
+<li><p><strong>lifetime_activity_hiking_count</strong></p></li>
+<li><p><strong>lifetime_activity_walking_count</strong></p></li>
+<li><p><strong>lifetime_activity_swimming_count</strong></p></li>
+<li><p><strong>lifetime_activity_water_sports_count</strong></p></li>
+</ul>
+</li>
+</ul>
+</div></blockquote>
+</section>
 </section>
 <section id="item-structs">
 <h1>Item-Structs<a class="headerlink" href="#item-structs" title="Link to this heading"></a></h1>
 <p>Das Plugin stellt die folgenden Item-Structs zur Verfügung. Diese Informationen sind aus der <cite>plugin.yaml</cite> entnommen und möglicherweise nicht vollständig.</p>
-<p><strong>Keine</strong></p>
+<section id="daily">
+<h2>daily<a class="headerlink" href="#daily" title="Link to this heading"></a></h2>
+<p>Tägliche Garmin-Statistiken</p>
+<div class="treeview docutils container">
+<ul class="simple">
+<li><dl class="simple">
+<dt><span class="treeview-icon treeview-dir-folder" title="folder"></span> <strong>daily</strong> (<cite>foo</cite>, Tägliche Garmin-Statistiken)</dt><dd><ul>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>activities</strong> (<cite>dict</cite>, Aktivitäten)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>total_kilocalories</strong> (<cite>num</cite>, Gesamtenergie)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>active_kilocalories</strong> (<cite>num</cite>, Aktivenergie)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>total_steps</strong> (<cite>num</cite>, Schritte)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>total_distance_meters</strong> (<cite>num</cite>, Gesamtstrecke)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>highly_active_seconds</strong> (<cite>num</cite>, Hochaktive Zeit)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>active_seconds</strong> (<cite>num</cite>, Aktivzeit)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>moderately_active_seconds</strong> (<cite>num</cite>, Moderate Aktivzeit)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>sedentary_seconds</strong> (<cite>num</cite>, Sitzzeit)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>sleeping_seconds</strong> (<cite>num</cite>, Schlafdauer)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>average_stress_level</strong> (<cite>num</cite>, Durchschnittliches Stresslevel)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>resting_heart_rate</strong> (<cite>num</cite>, Ruhepuls)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>min_heart_rate</strong> (<cite>num</cite>, Niedrigster Puls)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>max_heart_rate</strong> (<cite>num</cite>, Höchster Puls)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div>
+</section>
+<section id="lifetime">
+<h2>lifetime<a class="headerlink" href="#lifetime" title="Link to this heading"></a></h2>
+<p>Garmin-Gesamtwerte</p>
+<div class="treeview docutils container">
+<ul class="simple">
+<li><dl class="simple">
+<dt><span class="treeview-icon treeview-dir-folder" title="folder"></span> <strong>lifetime</strong> (<cite>foo</cite>, Garmin-Gesamtwerte)</dt><dd><ul>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>distance_meters</strong> (<cite>num</cite>, Gesamtstrecke)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>kilocalories</strong> (<cite>num</cite>, Gesamtenergie)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>steps</strong> (<cite>num</cite>, Gesamtschritte)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>active_days</strong> (<cite>num</cite>, Aktive Tage)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div>
+</section>
+<section id="lifetime-activities">
+<h2>lifetime_activities<a class="headerlink" href="#lifetime-activities" title="Link to this heading"></a></h2>
+<p>Gesamtwerte der Aktivitäten</p>
+<div class="treeview docutils container">
+<ul class="simple">
+<li><dl class="simple">
+<dt><span class="treeview-icon treeview-dir-folder" title="folder"></span> <strong>lifetime_activities</strong> (<cite>foo</cite>, Gesamtwerte der Aktivitäten)</dt><dd><ul>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>distance_sum</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>distance_avg</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>duration_sum</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>duration_avg</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>calories_sum</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>calories_avg</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>elevation_gain_sum</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>elevation_gain_avg</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>moving_duration_sum</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>moving_duration_avg</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>heart_rate_avg</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>cycling_count</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>running_count</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>hiking_count</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>walking_count</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>swimming_count</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>water_sports_count</strong> (<cite>num</cite>, —)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div>
+</section>
 </section>
 <section id="logik-parameter">
 <h1>Logik Parameter<a class="headerlink" href="#logik-parameter" title="Link to this heading"></a></h1>
@@ -7128,9 +7272,9 @@
 <section id="plugin-functions">
 <h1>Plugin Functions<a class="headerlink" href="#plugin-functions" title="Link to this heading"></a></h1>
 <p>Das Plugin verfügt über folgende öffentliche Funktionen, die z.B. in Logiken aufgerufen werden können.</p>
-<section id="get-heart-rates-date">
-<h2>get_heart_rates(date)<a class="headerlink" href="#get-heart-rates-date" title="Link to this heading"></a></h2>
-<p>Gibt die Daten zum Puls an einem Datum zurück (aktuelles Datum, falls der Parameter leer gelassen wird).</p>
+<section id="get-activities-date-str">
+<h2>get_activities(date_str)<a class="headerlink" href="#get-activities-date-str" title="Link to this heading"></a></h2>
+<p>Liefert ein Dictionary mit date, activities (Einzelaktivitäten) und totals (Anzahl, Distanz in Metern, Kalorien, Dauer in Sekunden und Schritte). Bei einem Abfragefehler: None.</p>
 <blockquote>
 <div><ul class="simple">
 <li><p>Ergebnistyp der Funktion: <strong>dict</strong></p></li>
@@ -7138,16 +7282,16 @@
 </div></blockquote>
 <p><strong>Parameter:</strong></p>
 <dl class="simple">
-<dt><strong>date</strong></dt><dd><p>Zu prüfendes Datum als String in der Form „yyyy-mm-ddd“, „yy-mm-dd“, „dd.mm.yyyy“ oder „dd.mm.yy“. Default, wenn Parameter nicht genutzt wird: now()</p>
+<dt><strong>date_str</strong></dt><dd><p>Optionales Datum, z. B. yyyy-mm-dd oder dd.mm.yyyy. Ohne Angabe wird der aktuelle Tag verwendet.</p>
 <ul class="simple">
 <li><p>Datentyp: <strong>str</strong></p></li>
 </ul>
 </dd>
 </dl>
 </section>
-<section id="get-stats-date">
-<h2>get_stats(date)<a class="headerlink" href="#get-stats-date" title="Link to this heading"></a></h2>
-<p>Gibt die Statistiken von Garmin Connect zu einem Datum zurück. Default, wenn Parameter nicht genutzt wird: now()</p>
+<section id="get-heart-rates-date-str">
+<h2>get_heart_rates(date_str)<a class="headerlink" href="#get-heart-rates-date-str" title="Link to this heading"></a></h2>
+<p>Liefert die Garmin-Pulsdaten des Tages als Dictionary. Bei Anmelde-, Verbindungs- oder Abfragebegrenzungsfehlern: None.</p>
 <blockquote>
 <div><ul class="simple">
 <li><p>Ergebnistyp der Funktion: <strong>dict</strong></p></li>
@@ -7155,7 +7299,24 @@
 </div></blockquote>
 <p><strong>Parameter:</strong></p>
 <dl class="simple">
-<dt><strong>date</strong></dt><dd><p>Zu prüfendes Datum als String in der Form „yyyy-mm-ddd“, „yy-mm-dd“, „dd.mm.yyyy“ oder „dd.mm.yy“. Default, wenn Parameter nicht genutzt wird: now()</p>
+<dt><strong>date_str</strong></dt><dd><p>Optionales Datum, z. B. yyyy-mm-dd oder dd.mm.yyyy. Ohne Angabe wird der aktuelle Tag verwendet.</p>
+<ul class="simple">
+<li><p>Datentyp: <strong>str</strong></p></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section id="get-stats-date-str">
+<h2>get_stats(date_str)<a class="headerlink" href="#get-stats-date-str" title="Link to this heading"></a></h2>
+<p>Liefert die Garmin-Tagesstatistik als Dictionary, z. B. Schritte, Distanz und Kalorien. Bei Anmelde-, Verbindungs- oder Abfragebegrenzungsfehlern: None.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Ergebnistyp der Funktion: <strong>dict</strong></p></li>
+</ul>
+</div></blockquote>
+<p><strong>Parameter:</strong></p>
+<dl class="simple">
+<dt><strong>date_str</strong></dt><dd><p>Optionales Datum, z. B. yyyy-mm-dd oder dd.mm.yyyy. Ohne Angabe wird der aktuelle Tag verwendet.</p>
 <ul class="simple">
 <li><p>Datentyp: <strong>str</strong></p></li>
 </ul>

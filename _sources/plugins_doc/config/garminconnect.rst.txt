@@ -40,6 +40,7 @@ Anforderungen
 
 
  - Minimum SmartHomeNG Version: **1.6**
+ - Minimum Python Version: **3.12**
 
 Konfiguration
 =============
@@ -54,6 +55,16 @@ Parameter
 
 
 Das Plugin verfügt über folgende Parameter, die in der Datei ``../etc/plugin.yaml`` konfiguriert werden:
+
+
+cycle
+=====
+
+
+Intervall in Sekunden zwischen zwei Abfragen der Garmin-Daten.
+
+ - Datentyp: **int**
+ - Standardwert: **1800**
 
 
 email
@@ -91,7 +102,53 @@ Item Attribute
 
 Das Plugin unterstützt folgende Item Attribute, die in den Dateien im Verzeichnis  ``../items`` verwendet werden:
 
-**Keine**
+
+garmin
+======
+
+
+Tages- oder Gesamtwert, der dem Item zugewiesen wird.
+
+ - Datentyp: **str**
+
+ - Mögliche Werte:
+
+   - **activities**
+   - **total_kilocalories**
+   - **active_kilocalories**
+   - **total_steps**
+   - **total_distance_meters**
+   - **highly_active_seconds**
+   - **active_seconds**
+   - **moderately_active_seconds**
+   - **sedentary_seconds**
+   - **sleeping_seconds**
+   - **average_stress_level**
+   - **resting_heart_rate**
+   - **min_heart_rate**
+   - **max_heart_rate**
+   - **lifetime_distance_meters**
+   - **lifetime_kilocalories**
+   - **lifetime_steps**
+   - **lifetime_active_days**
+   - **lifetime_activity_distance_sum**
+   - **lifetime_activity_distance_avg**
+   - **lifetime_activity_duration_sum**
+   - **lifetime_activity_duration_avg**
+   - **lifetime_activity_calories_sum**
+   - **lifetime_activity_calories_avg**
+   - **lifetime_activity_elevationGain_sum**
+   - **lifetime_activity_elevationGain_avg**
+   - **lifetime_activity_movingDuration_sum**
+   - **lifetime_activity_movingDuration_avg**
+   - **lifetime_activity_avgHr_avg**
+   - **lifetime_activity_cycling_count**
+   - **lifetime_activity_running_count**
+   - **lifetime_activity_hiking_count**
+   - **lifetime_activity_walking_count**
+   - **lifetime_activity_swimming_count**
+   - **lifetime_activity_water_sports_count**
+
 
 ============
 Item-Structs
@@ -100,7 +157,68 @@ Item-Structs
 
 Das Plugin stellt die folgenden Item-Structs zur Verfügung. Diese Informationen sind aus der `plugin.yaml` entnommen und möglicherweise nicht vollständig.
 
-**Keine**
+
+daily
+=====
+
+Tägliche Garmin-Statistiken
+
+.. treeview::
+     - :dir:`folder` **daily** (`foo`, Tägliche Garmin-Statistiken)
+         - :dir:`file` **activities** (`dict`, Aktivitäten)
+         - :dir:`file` **total_kilocalories** (`num`, Gesamtenergie)
+         - :dir:`file` **active_kilocalories** (`num`, Aktivenergie)
+         - :dir:`file` **total_steps** (`num`, Schritte)
+         - :dir:`file` **total_distance_meters** (`num`, Gesamtstrecke)
+         - :dir:`file` **highly_active_seconds** (`num`, Hochaktive Zeit)
+         - :dir:`file` **active_seconds** (`num`, Aktivzeit)
+         - :dir:`file` **moderately_active_seconds** (`num`, Moderate Aktivzeit)
+         - :dir:`file` **sedentary_seconds** (`num`, Sitzzeit)
+         - :dir:`file` **sleeping_seconds** (`num`, Schlafdauer)
+         - :dir:`file` **average_stress_level** (`num`, Durchschnittliches Stresslevel)
+         - :dir:`file` **resting_heart_rate** (`num`, Ruhepuls)
+         - :dir:`file` **min_heart_rate** (`num`, Niedrigster Puls)
+         - :dir:`file` **max_heart_rate** (`num`, Höchster Puls)
+
+
+lifetime
+========
+
+Garmin-Gesamtwerte
+
+.. treeview::
+     - :dir:`folder` **lifetime** (`foo`, Garmin-Gesamtwerte)
+         - :dir:`file` **distance_meters** (`num`, Gesamtstrecke)
+         - :dir:`file` **kilocalories** (`num`, Gesamtenergie)
+         - :dir:`file` **steps** (`num`, Gesamtschritte)
+         - :dir:`file` **active_days** (`num`, Aktive Tage)
+
+
+lifetime_activities
+===================
+
+Gesamtwerte der Aktivitäten
+
+.. treeview::
+     - :dir:`folder` **lifetime_activities** (`foo`, Gesamtwerte der Aktivitäten)
+         - :dir:`file` **distance_sum** (`num`, ---)
+         - :dir:`file` **distance_avg** (`num`, ---)
+         - :dir:`file` **duration_sum** (`num`, ---)
+         - :dir:`file` **duration_avg** (`num`, ---)
+         - :dir:`file` **calories_sum** (`num`, ---)
+         - :dir:`file` **calories_avg** (`num`, ---)
+         - :dir:`file` **elevation_gain_sum** (`num`, ---)
+         - :dir:`file` **elevation_gain_avg** (`num`, ---)
+         - :dir:`file` **moving_duration_sum** (`num`, ---)
+         - :dir:`file` **moving_duration_avg** (`num`, ---)
+         - :dir:`file` **heart_rate_avg** (`num`, ---)
+         - :dir:`file` **cycling_count** (`num`, ---)
+         - :dir:`file` **running_count** (`num`, ---)
+         - :dir:`file` **hiking_count** (`num`, ---)
+         - :dir:`file` **walking_count** (`num`, ---)
+         - :dir:`file` **swimming_count** (`num`, ---)
+         - :dir:`file` **water_sports_count** (`num`, ---)
+
 
 ===============
 Logik Parameter
@@ -119,34 +237,50 @@ Plugin Functions
 Das Plugin verfügt über folgende öffentliche Funktionen, die z.B. in Logiken aufgerufen werden können.
 
 
-get_heart_rates(date)
-=====================
+get_activities(date_str)
+========================
 
 
-Gibt die Daten zum Puls an einem Datum zurück (aktuelles Datum, falls der Parameter leer gelassen wird).
+Liefert ein Dictionary mit date, activities (Einzelaktivitäten) und totals (Anzahl, Distanz in Metern, Kalorien, Dauer in Sekunden und Schritte). Bei einem Abfragefehler: None.
 
  - Ergebnistyp der Funktion: **dict**
 
 **Parameter:**
 
-**date**
-    Zu prüfendes Datum als String in der Form "yyyy-mm-ddd", "yy-mm-dd", "dd.mm.yyyy" oder "dd.mm.yy". Default, wenn Parameter nicht genutzt wird: now()
+**date_str**
+    Optionales Datum, z. B. yyyy-mm-dd oder dd.mm.yyyy. Ohne Angabe wird der aktuelle Tag verwendet.
 
     - Datentyp: **str**
 
 
-get_stats(date)
-===============
+get_heart_rates(date_str)
+=========================
 
 
-Gibt die Statistiken von Garmin Connect zu einem Datum zurück. Default, wenn Parameter nicht genutzt wird: now()
+Liefert die Garmin-Pulsdaten des Tages als Dictionary. Bei Anmelde-, Verbindungs- oder Abfragebegrenzungsfehlern: None.
 
  - Ergebnistyp der Funktion: **dict**
 
 **Parameter:**
 
-**date**
-    Zu prüfendes Datum als String in der Form "yyyy-mm-ddd", "yy-mm-dd", "dd.mm.yyyy" oder "dd.mm.yy". Default, wenn Parameter nicht genutzt wird: now()
+**date_str**
+    Optionales Datum, z. B. yyyy-mm-dd oder dd.mm.yyyy. Ohne Angabe wird der aktuelle Tag verwendet.
+
+    - Datentyp: **str**
+
+
+get_stats(date_str)
+===================
+
+
+Liefert die Garmin-Tagesstatistik als Dictionary, z. B. Schritte, Distanz und Kalorien. Bei Anmelde-, Verbindungs- oder Abfragebegrenzungsfehlern: None.
+
+ - Ergebnistyp der Funktion: **dict**
+
+**Parameter:**
+
+**date_str**
+    Optionales Datum, z. B. yyyy-mm-dd oder dd.mm.yyyy. Ohne Angabe wird der aktuelle Tag verwendet.
 
     - Datentyp: **str**
 
