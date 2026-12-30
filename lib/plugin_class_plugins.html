@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Class Plugins &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 2a91796) Dokumentation</title>
+  <title>Class Plugins &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit be1c81f) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../_static/search_scorer.js?v=811695eb"></script>
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=c8f6de9e"></script>
+      <script src="../_static/documentation_options.js?v=88b4359a"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/translations.js?v=9bf55d28"></script>
@@ -6604,6 +6604,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../release/2_1_0.html">Release 2.1.0 - xx. xxx 20xx</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../release/2_1_0.html#uberblick">Überblick</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../release/2_1_0.html#veraltete-funktionen-die-mit-release-3-0-entfallen">Veraltete Funktionen, die mit Release 3.0 entfallen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../release/2_1_0.html#zuordnung-von-items-zu-plugin-instanzen">Zuordnung von Items zu Plugin-Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../release/2_1_0.html#entfernte-plugins">Entfernte Plugins</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../release/2_1_0.html#anderungen-am-core">Änderungen am Core</a></li>
 </ul>
@@ -7106,7 +7107,7 @@
 <p>This class implements the following methods and properties:</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="lib.plugin.Plugins">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lib.plugin.</span></span><span class="sig-name descname"><span class="pre">Plugins</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">smarthome</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">configfile</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lib/plugin.html#Plugins"><span class="viewcode-link"><span class="pre">[Quellcode]</span></span></a><a class="headerlink" href="#lib.plugin.Plugins" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">lib.plugin.</span></span><span class="sig-name descname"><span class="pre">Plugins</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">smarthome</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">configfile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sections_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lib/plugin.html#Plugins"><span class="viewcode-link"><span class="pre">[Quellcode]</span></span></a><a class="headerlink" href="#lib.plugin.Plugins" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Plugin loader Class. Parses config file and creates a worker thread for each plugin</p>
 <dl class="field-list simple">
@@ -7114,6 +7115,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>smarthome</strong> – Instance of the smarthome master-object</p></li>
 <li><p><strong>configfile</strong> (<em>str</em>) – Basename of the plugin configuration file</p></li>
+<li><p><strong>sections_file</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span>) – yaml file that keeps the plugin name of every section seen so far; None keeps them in
+memory only</p></li>
 </ul>
 </dd>
 </dl>
@@ -7147,19 +7150,37 @@ since startup are taken into account.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="lib.plugin.Plugins.get_sibling_section_names">
-<span class="sig-name descname"><span class="pre">get_sibling_section_names</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">section</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lib/plugin.html#Plugins.get_sibling_section_names"><span class="viewcode-link"><span class="pre">[Quellcode]</span></span></a><a class="headerlink" href="#lib.plugin.Plugins.get_sibling_section_names" title="Link to this definition"></a></dt>
-<dd><p>Return the names of the other sections of the plugin configuration that use the same plugin, including
-disabled ones</p>
+<dt class="sig sig-object py" id="lib.plugin.Plugins.find_section">
+<span class="sig-name descname"><span class="pre">find_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lib/plugin.html#Plugins.find_section"><span class="viewcode-link"><span class="pre">[Quellcode]</span></span></a><a class="headerlink" href="#lib.plugin.Plugins.find_section" title="Link to this definition"></a></dt>
+<dd><p>Return the section of the plugin configuration that <em>name</em> refers to</p>
+<p>Disabled sections are found, and also sections that were removed from the configuration or commented out: they
+are remembered with their plugin.</p>
+<p>Upper and lower case are not distinguished, unless several section names differ in case only: then only the
+exact spelling is found.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameter<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>section</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – name of a section</p>
+<dd class="field-odd"><p><strong>name</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – section name as written in an item, e.g. <code class="docutils literal notranslate"><span class="pre">b</span></code> of <code class="docutils literal notranslate"><span class="pre">attr&#64;b</span></code> or <code class="docutils literal notranslate"><span class="pre">instance:</span> <span class="pre">b</span></code></p>
 </dd>
 <dt class="field-even">Rückgabetyp<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">PluginSection</span></code> | <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></span></p>
 </dd>
 <dt class="field-odd">Rückgabe<span class="colon">:</span></dt>
-<dd class="field-odd"><p>section names, empty if the section is not part of the plugin configuration</p>
+<dd class="field-odd"><p>name and plugin of the section, or None if there never was such a section</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="lib.plugin.Plugins.plugins_without_default_instance">
+<span class="sig-name descname"><span class="pre">plugins_without_default_instance</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/lib/plugin.html#Plugins.plugins_without_default_instance"><span class="viewcode-link"><span class="pre">[Quellcode]</span></span></a><a class="headerlink" href="#lib.plugin.Plugins.plugins_without_default_instance" title="Link to this definition"></a></dt>
+<dd><p>Return the loaded plugins that have named instances only although no section is marked as default instance</p>
+<p>No instance of these plugins reads item attributes without <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>, unless the item’s <code class="docutils literal notranslate"><span class="pre">instance</span></code> names it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Rückgabetyp<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span></p>
+</dd>
+<dt class="field-even">Rückgabe<span class="colon">:</span></dt>
+<dd class="field-even"><p>names of the loaded sections by plugin name</p>
 </dd>
 </dl>
 </dd></dl>

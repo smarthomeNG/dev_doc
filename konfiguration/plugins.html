@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plugins &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 2a91796) Dokumentation</title>
+  <title>Plugins &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit be1c81f) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../_static/search_scorer.js?v=811695eb"></script>
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=c8f6de9e"></script>
+      <script src="../_static/documentation_options.js?v=88b4359a"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/translations.js?v=9bf55d28"></script>
@@ -6604,6 +6604,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../release/2_1_0.html">Release 2.1.0 - xx. xxx 20xx</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../release/2_1_0.html#uberblick">Überblick</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../release/2_1_0.html#veraltete-funktionen-die-mit-release-3-0-entfallen">Veraltete Funktionen, die mit Release 3.0 entfallen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../release/2_1_0.html#zuordnung-von-items-zu-plugin-instanzen">Zuordnung von Items zu Plugin-Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../release/2_1_0.html#entfernte-plugins">Entfernte Plugins</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../release/2_1_0.html#anderungen-am-core">Änderungen am Core</a></li>
 </ul>
@@ -7154,8 +7155,8 @@ Instanzangabe).</p></td>
 </tr>
 <tr class="row-even"><td><p>default_instance</p></td>
 <td><p>Optional: Legt fest, welche Instanz von mehreren den leeren Instanzbezeichner
-erhält (für Item-Attribute ohne Instanzangabe). Die Angabe des Parameters genügt,
-z.B. <strong>default_instance: true</strong>.</p></td>
+erhält (für Item-Attribute ohne Instanzangabe): <strong>default_instance: true</strong>.
+<strong>default_instance: false</strong> wirkt wie ein fehlender Parameter.</p></td>
 </tr>
 <tr class="row-odd"><td><p>webif_pagelength</p></td>
 <td><p>Optional: Anzahl an Tabellenreihen, die im Plugin Webinterface standardmäßig
@@ -7208,6 +7209,14 @@ eine Information hinterlegt werden, auf welche Instanz des Plugins sich das Item
 </div>
 <p>Items ohne Instanzangabe gehören zu der Instanz, die den leeren Instanzbezeichner hat. Welche das ist,
 wird mit dem Parameter <strong>default_instance</strong> (oder <strong>instance: default</strong>) festgelegt.</p>
+<ul class="simple">
+<li><p>Ist nur ein Abschnitt für das Plugin konfiguriert und aktiv, ist er auch ohne Parameter die Standard-Instanz. Das gilt
+nicht, wenn ein mit <code class="docutils literal notranslate"><span class="pre">plugin_enabled:</span> <span class="pre">false</span></code> abgeschalteter Abschnitt desselben Plugins als Standard-Instanz
+festgelegt ist: Seine Items gehen nicht auf den verbliebenen Abschnitt über.</p></li>
+<li><p>Gibt es mehrere Abschnitte und ist keiner als Standard-Instanz festgelegt, nutzt keine Instanz die Attribute ohne
+Instanzangabe. Wird zu einem einzelnen Abschnitt ein zweiter hinzugefügt, sollte der erste deshalb
+<code class="docutils literal notranslate"><span class="pre">default_instance:</span> <span class="pre">true</span></code> erhalten. Eine Warnung im Log nennt die betroffenen Items.</p></li>
+</ul>
 <p>Wenn ein Item mehrere Attribute nutzt, die das Plugin zur Verfügung stellt, ist als Grundregel
 jedes Attribut mit der <strong>&#64;&lt;instance&gt;</strong> zu ergänzen.</p>
 <p>Es kann sein, dass die Ergänzung eines einzelnen Attributes reicht. Das ist dann in der Doku
@@ -7222,16 +7231,25 @@ werden. Es gilt für das Item und alle darunter liegenden Items, solange sie kei
 </pre></div>
 </div>
 <ul class="simple">
-<li><p>Ein Attribut ohne <code class="docutils literal notranslate"><span class="pre">&#64;&lt;instance&gt;</span></code> gehört dann zu der genannten Instanz und nicht mehr zur Standard-Instanz.
+<li><p><code class="docutils literal notranslate"><span class="pre">instance:</span> <span class="pre">fb7490</span></code> wirkt wie <code class="docutils literal notranslate"><span class="pre">&#64;fb7490</span></code> an allen Attributen des Plugins, zu dem der Abschnitt <code class="docutils literal notranslate"><span class="pre">fb7490</span></code> gehört.
+Diese Attribute gehören dann zu der genannten Instanz und nicht mehr zur Standard-Instanz.
 Das gilt auch, wenn die genannte Instanz mit <code class="docutils literal notranslate"><span class="pre">plugin_enabled:</span> <span class="pre">false</span></code> abgeschaltet ist: Ihre Items bleiben dann ohne
 Plugin, bis sie wieder geladen wird.</p></li>
-<li><p>Mit <code class="docutils literal notranslate"><span class="pre">instance:</span> <span class="pre">default</span></code> wird wieder die Standard-Instanz verwendet.</p></li>
+<li><p>Mit <code class="docutils literal notranslate"><span class="pre">instance:</span> <span class="pre">default</span></code> wird wieder die Standard-Instanz verwendet, ebenso mit <code class="docutils literal notranslate"><span class="pre">&#64;default</span></code> an einem Attribut.</p></li>
 <li><p>Items, die Attribute mehrerer Plugins mit benannten Instanzen nutzen, geben eine Liste an:
 <code class="docutils literal notranslate"><span class="pre">instance:</span> <span class="pre">[fb7490,</span> <span class="pre">broker1]</span></code>. Jedes Plugin nutzt den Eintrag, der zu einem seiner Abschnitte passt.
-Plugins, zu denen kein Eintrag passt, ändern ihr Verhalten nicht.</p></li>
-<li><p>Ein Attribut mit <code class="docutils literal notranslate"><span class="pre">&#64;&lt;instance&gt;</span></code> oder <code class="docutils literal notranslate"><span class="pre">&#64;*</span></code> hat immer Vorrang. Ein Attribut mit <code class="docutils literal notranslate"><span class="pre">&#64;&lt;abschnittsname&gt;</span></code> passt auf die
-Instanz dieses Abschnitts, auch wenn diese die Standard-Instanz ist.</p></li>
-<li><p>Nennt <code class="docutils literal notranslate"><span class="pre">instance</span></code> keinen Abschnitt der <code class="docutils literal notranslate"><span class="pre">plugin.yaml</span></code>, wird beim Laden des Items eine Warnung ausgegeben.</p></li>
+Plugins, zu denen kein Eintrag passt, ändern ihr Verhalten nicht, wenn alle Einträge Abschnitte anderer Plugins sind.
+Mit <code class="docutils literal notranslate"><span class="pre">instance:</span> <span class="pre">[default,</span> <span class="pre">fb7490]</span></code> nutzen die Standard-Instanz und <code class="docutils literal notranslate"><span class="pre">fb7490</span></code> dasselbe Attribut.</p></li>
+<li><p>Ein Attribut mit <code class="docutils literal notranslate"><span class="pre">&#64;&lt;abschnittsname&gt;</span></code> hat immer Vorrang, auch wenn der Abschnitt die Standard-Instanz ist. Danach folgt
+das Attribut ohne <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>, zuletzt <code class="docutils literal notranslate"><span class="pre">&#64;*</span></code>.</p></li>
+<li><p>Groß- und Kleinschreibung der Abschnittsnamen spielt in Items keine Rolle. Abschnitte, deren Namen sich nur darin
+unterscheiden, werden im Log als Fehler gemeldet und nur in der genauen Schreibweise gefunden.</p></li>
+<li><p>Nennt <code class="docutils literal notranslate"><span class="pre">instance</span></code> einen Namen, der kein Abschnitt der <code class="docutils literal notranslate"><span class="pre">plugin.yaml</span></code> ist, kann SmartHomeNG ihn keinem Plugin
+zuordnen. Die Standard-Instanzen <strong>aller</strong> Plugins lassen die Attribute ohne <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> dieses Items dann aus. Ein Fehler im
+Log nennt die betroffenen Items, Attribute und Plugins.</p></li>
+<li><p>SmartHomeNG merkt sich in <code class="docutils literal notranslate"><span class="pre">var/plugin_sections.yaml</span></code>, zu welchem Plugin ein Abschnitt gehört. Wird ein Abschnitt
+auskommentiert oder gelöscht, sind deshalb nur die Attribute dieses Plugins betroffen, und das Log enthält eine
+Warnung. Mit <code class="docutils literal notranslate"><span class="pre">plugin_enabled:</span> <span class="pre">false</span></code> lässt sich ein Abschnitt ohne diese Warnung abschalten.</p></li>
 <li><p>Mit <code class="docutils literal notranslate"><span class="pre">legacy_instances:</span> <span class="pre">true</span></code> wird <code class="docutils literal notranslate"><span class="pre">instance</span></code> nur beim Einsetzen von structs ausgewertet.</p></li>
 <li><p>Die Referenz steht unter <a class="reference internal" href="../referenz/items/standard_attribute/instance.html"><span class="doc">instance</span></a>.</p></li>
 </ul>

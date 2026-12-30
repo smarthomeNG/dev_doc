@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Class SmartPlugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 2a91796) Dokumentation</title>
+  <title>Class SmartPlugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit be1c81f) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=c8f6de9e"></script>
+      <script src="../../_static/documentation_options.js?v=88b4359a"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -6604,6 +6604,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../release/2_1_0.html">Release 2.1.0 - xx. xxx 20xx</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../release/2_1_0.html#uberblick">Überblick</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../release/2_1_0.html#veraltete-funktionen-die-mit-release-3-0-entfallen">Veraltete Funktionen, die mit Release 3.0 entfallen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../release/2_1_0.html#zuordnung-von-items-zu-plugin-instanzen">Zuordnung von Items zu Plugin-Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../release/2_1_0.html#entfernte-plugins">Entfernte Plugins</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../release/2_1_0.html#anderungen-am-core">Änderungen am Core</a></li>
 </ul>
@@ -7767,14 +7768,15 @@ is a string containing the instance name preseeded by a ‚&#64;‘ and traild b
 <dd><p>checks item configuration for an attribute</p>
 <p>The attribute is found under one of the following keys, the first one that exists in <em>conf</em> wins:</p>
 <ol class="arabic simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">attr&#64;&lt;instance&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">attr</span></code> for the default instance), unless the item’s <code class="docutils literal notranslate"><span class="pre">instance</span></code> names the
-<code class="docutils literal notranslate"><span class="pre">plugin.yaml</span></code> section of another instance of this plugin, loaded or not</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">attr&#64;&lt;section&gt;</span></code>, with the name of the <code class="docutils literal notranslate"><span class="pre">plugin.yaml</span></code> section of this plugin instance (see
-<a class="reference internal" href="../../referenz/plugins/plugin_typen/smartplugin_class.html#lib.model.smartplugin.SmartPlugin.get_configname" title="lib.model.smartplugin.SmartPlugin.get_configname"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_configname()</span></code></a>); this also matches if the plugin is the default instance</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">attr&#64;*</span></code></p></li>
+<a class="reference internal" href="../../referenz/plugins/plugin_typen/smartplugin_class.html#lib.model.smartplugin.SmartPlugin.get_configname" title="lib.model.smartplugin.SmartPlugin.get_configname"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_configname()</span></code></a>) in upper or lower case; the default instance also matches <code class="docutils literal notranslate"><span class="pre">attr&#64;default</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">attr</span></code>, if the item’s <code class="docutils literal notranslate"><span class="pre">instance</span></code> (own or inherited, see below) names the section of this plugin
-instance</p></li>
+instance. The default instance also matches if the item has no <code class="docutils literal notranslate"><span class="pre">instance</span></code>, or if <code class="docutils literal notranslate"><span class="pre">instance</span></code> names
+sections of other plugins only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">attr&#64;*</span></code></p></li>
 </ol>
+<p>With <code class="docutils literal notranslate"><span class="pre">legacy_instances:</span> <span class="pre">true</span></code> the order is <code class="docutils literal notranslate"><span class="pre">attr&#64;&lt;instance&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">attr</span></code> for the default instance),
+<code class="docutils literal notranslate"><span class="pre">attr&#64;&lt;section&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">attr&#64;*</span></code>, and the item’s <code class="docutils literal notranslate"><span class="pre">instance</span></code> has no effect.</p>
 <p>The key <code class="docutils literal notranslate"><span class="pre">instance</span></code> of the item configuration holds the effective <code class="docutils literal notranslate"><span class="pre">instance</span></code> of the item as a list of
 section names; <code class="docutils literal notranslate"><span class="pre">''</span></code> stands for the default instance. SmartHomeNG sets it from the item attribute
 <code class="docutils literal notranslate"><span class="pre">instance</span></code> and the one of the parent item.</p>
@@ -7824,7 +7826,7 @@ section names; <code class="docutils literal notranslate"><span class="pre">''</
 <p>Does nothing if the attribute is not in the configuration. The value is stored under the key the
 attribute was found under (see <a class="reference internal" href="../../referenz/plugins/plugin_typen/smartplugin_class.html#lib.model.smartplugin.SmartPlugin.has_iattr" title="lib.model.smartplugin.SmartPlugin.has_iattr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">has_iattr()</span></code></a>). If the attribute was found as <code class="docutils literal notranslate"><span class="pre">attr&#64;*</span></code>, it is
 stored under this instance’s own attribute name instead (<code class="docutils literal notranslate"><span class="pre">attr&#64;&lt;instance&gt;</span></code>, or <code class="docutils literal notranslate"><span class="pre">attr</span></code> without an
-instance, or <code class="docutils literal notranslate"><span class="pre">attr&#64;&lt;section&gt;</span></code> if the item’s <code class="docutils literal notranslate"><span class="pre">instance</span></code> names another section of this plugin); the
+instance, or <code class="docutils literal notranslate"><span class="pre">attr&#64;&lt;section&gt;</span></code> if the item’s <code class="docutils literal notranslate"><span class="pre">instance</span></code> keeps <code class="docutils literal notranslate"><span class="pre">attr</span></code> from this plugin instance); the
 <code class="docutils literal notranslate"><span class="pre">attr&#64;*</span></code> entry is left unchanged, so other instances still read the original value.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameter<span class="colon">:</span></dt>

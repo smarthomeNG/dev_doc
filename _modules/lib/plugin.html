@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.plugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 2a91796) Dokumentation</title>
+  <title>lib.plugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit be1c81f) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=c8f6de9e"></script>
+      <script src="../../_static/documentation_options.js?v=88b4359a"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -6601,6 +6601,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../release/2_1_0.html">Release 2.1.0 - xx. xxx 20xx</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../release/2_1_0.html#uberblick">Überblick</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../release/2_1_0.html#veraltete-funktionen-die-mit-release-3-0-entfallen">Veraltete Funktionen, die mit Release 3.0 entfallen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../release/2_1_0.html#zuordnung-von-items-zu-plugin-instanzen">Zuordnung von Items zu Plugin-Instanzen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../release/2_1_0.html#entfernte-plugins">Entfernte Plugins</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../release/2_1_0.html#anderungen-am-core">Änderungen am Core</a></li>
 </ul>
@@ -7164,11 +7165,21 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_spec</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lib.config</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lib.shyaml</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">shyaml</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lib.translation</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">translation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.direct_reference</span><span class="w"> </span><span class="kn">import</span> <span class="n">unmet_url_requirements</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.model.smartplugin</span><span class="w"> </span><span class="kn">import</span> <span class="n">SmartPlugin</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">lib.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">KEY_CLASS_NAME</span><span class="p">,</span> <span class="n">KEY_CLASS_PATH</span><span class="p">,</span> <span class="n">KEY_DEFAULT_INSTANCE</span><span class="p">,</span> <span class="n">KEY_INSTANCE</span><span class="p">,</span> <span class="n">YAML_FILE</span><span class="p">,</span> <span class="n">DIR_PLUGINS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lib.constants</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DIR_PLUGINS</span><span class="p">,</span>
+    <span class="n">INSTANCE_DEFAULT</span><span class="p">,</span>
+    <span class="n">KEY_CLASS_NAME</span><span class="p">,</span>
+    <span class="n">KEY_CLASS_PATH</span><span class="p">,</span>
+    <span class="n">KEY_DEFAULT_INSTANCE</span><span class="p">,</span>
+    <span class="n">KEY_INSTANCE</span><span class="p">,</span>
+    <span class="n">YAML_FILE</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">Metadata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lib.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">Utils</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.pluginalias</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_plugin_alias</span><span class="p">,</span> <span class="n">remove_plugin_alias</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
@@ -7186,6 +7197,10 @@
     <span class="n">_fields_</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'refcnt'</span><span class="p">,</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_long</span><span class="p">)]</span>
 
 
+<span class="n">UNKNOWN_PLUGIN</span> <span class="o">=</span> <span class="s1">'unknown'</span>
+<span class="sd">"""Plugin name of a section without ``plugin_name``"""</span>
+
+
 <span class="k">class</span><span class="w"> </span><span class="nc">PluginConfigRefresh</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Result of :meth:`Plugins.refresh_plugin_config`"""</span>
 
@@ -7193,6 +7208,17 @@
 <span class="w">    </span><span class="sd">"""Parsed content of the plugin configuration file"""</span>
     <span class="n">notices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
 <span class="w">    </span><span class="sd">"""Warnings for the user that result from the refreshed configuration"""</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PluginSection</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A section of the plugin configuration, see :meth:`Plugins.find_section`"""</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+<span class="w">    </span><span class="sd">"""Section name as spelled in the plugin configuration"""</span>
+    <span class="n">plugin</span><span class="p">:</span> <span class="nb">str</span>
+<span class="w">    </span><span class="sd">"""Lower case name of the plugin the section configures"""</span>
+    <span class="n">configured</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="w">    </span><span class="sd">"""False if the section is only remembered from an earlier plugin configuration"""</span>
 
 
 <div class="viewcode-block" id="Plugins">
@@ -7203,6 +7229,8 @@
 
 <span class="sd">    :param smarthome: Instance of the smarthome master-object</span>
 <span class="sd">    :param configfile: Basename of the plugin configuration file</span>
+<span class="sd">    :param sections_file: yaml file that keeps the plugin name of every section seen so far; None keeps them in</span>
+<span class="sd">                          memory only</span>
 <span class="sd">    :type samrthome: object</span>
 <span class="sd">    :type configfile: str</span>
 
@@ -7216,7 +7244,7 @@
     <span class="c1">#: honour ``class_name``/``class_path`` of a plugin.yaml section (set by tests to load fixture plugins)</span>
     <span class="n">_allow_class_override</span> <span class="o">=</span> <span class="kc">False</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">smarthome</span><span class="p">,</span> <span class="n">configfile</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">smarthome</span><span class="p">,</span> <span class="n">configfile</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">sections_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_sh</span> <span class="o">=</span> <span class="n">smarthome</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_configfile</span> <span class="o">=</span> <span class="n">configfile</span>
 
@@ -7238,7 +7266,12 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_plugins_count</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_section_names</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sections_file</span> <span class="o">=</span> <span class="n">sections_file</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_remembered_sections</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_remembered_sections</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_configured_sections</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_plugins_with_default</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_of_section</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sections_by_folded_name</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">threads_early</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">threads_late</span> <span class="o">=</span> <span class="p">[]</span>
 
@@ -7375,14 +7408,15 @@
         <span class="k">for</span> <span class="n">thread</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_all_threads</span><span class="p">():</span>
             <span class="n">plugin</span> <span class="o">=</span> <span class="n">thread</span><span class="o">.</span><span class="n">plugin</span>
             <span class="n">section</span> <span class="o">=</span> <span class="n">conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">thread</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">section</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">plugin</span><span class="o">.</span><span class="n">get_instance_name</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">section</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">plugin</span><span class="o">.</span><span class="n">get_instance_name</span><span class="p">()</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_default_section</span><span class="p">(</span><span class="n">section</span><span class="p">):</span>
                 <span class="k">continue</span>
             <span class="n">name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_section_plugin_name</span><span class="p">(</span><span class="n">section</span><span class="p">)</span>
             <span class="n">new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins_count</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">new</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">old_count</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="n">notices</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"Plugin '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">' is now used by </span><span class="si">{</span><span class="n">new</span><span class="si">}</span><span class="s2"> sections. The loaded instance from section "</span>
-                    <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">thread</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' keeps the default instance name until SmartHomeNG is restarted."</span>
+                    <span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">thread</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">' keeps the default instance name until SmartHomeNG is restarted. After that it does "</span>
+                    <span class="sa">f</span><span class="s1">'not read item attributes without @ any more, unless the section sets </span><span class="si">{</span><span class="n">KEY_DEFAULT_INSTANCE</span><span class="si">}</span><span class="s1">: true.'</span>
                 <span class="p">)</span>
         <span class="k">return</span> <span class="n">notices</span>
 
@@ -7404,9 +7438,20 @@
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">conf</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)]:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Plugin configuration section '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">' has no parameters, the section is ignored"</span><span class="p">)</span>
             <span class="k">del</span> <span class="n">conf</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_of_section</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_section_plugin_name</span><span class="p">(</span><span class="n">section</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">conf</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_index_sections</span><span class="p">(</span><span class="n">conf</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_plugins_with_default</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_section_plugin_name</span><span class="p">(</span><span class="n">section</span><span class="p">)</span> <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">conf</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_default_section</span><span class="p">(</span><span class="n">section</span><span class="p">)</span>
+        <span class="p">}</span>
         <span class="n">old_count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins_count</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_plugins_count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_count_plugin_usage</span><span class="p">(</span><span class="n">conf</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">conf</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="n">INSTANCE_DEFAULT</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="o">.</span><span class="n">_legacy_instances</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_section_enabled</span><span class="p">(</span><span class="n">section</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_instancename</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">section</span><span class="p">):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Plugin configuration section '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">' is not the default instance of its plugin, but "</span>
+                    <span class="sa">f</span><span class="s2">"'instance: </span><span class="si">{</span><span class="n">INSTANCE_DEFAULT</span><span class="si">}</span><span class="s2">' in items selects the default instance. Rename the section"</span>
+                <span class="p">)</span>
         <span class="n">notices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_unnamed_instance_notices</span><span class="p">(</span><span class="n">old_count</span><span class="p">,</span> <span class="n">conf</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">notice</span> <span class="ow">in</span> <span class="n">notices</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">notice</span><span class="p">)</span>
@@ -7422,21 +7467,107 @@
         <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_section_names</span><span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="Plugins.get_sibling_section_names">
-<a class="viewcode-back" href="../../lib/plugin_class_plugins.html#lib.plugin.Plugins.get_sibling_section_names">[Doku]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_sibling_section_names</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">section</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<div class="viewcode-block" id="Plugins.find_section">
+<a class="viewcode-back" href="../../lib/plugin_class_plugins.html#lib.plugin.Plugins.find_section">[Doku]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_section</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PluginSection</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the names of the other sections of the plugin configuration that use the same plugin, including</span>
-<span class="sd">        disabled ones</span>
+<span class="sd">        Return the section of the plugin configuration that *name* refers to</span>
 
-<span class="sd">        :param section: name of a section</span>
-<span class="sd">        :return: section names, empty if the section is not part of the plugin configuration</span>
+<span class="sd">        Disabled sections are found, and also sections that were removed from the configuration or commented out: they</span>
+<span class="sd">        are remembered with their plugin.</span>
+
+<span class="sd">        Upper and lower case are not distinguished, unless several section names differ in case only: then only the</span>
+<span class="sd">        exact spelling is found.</span>
+
+<span class="sd">        :param name: section name as written in an item, e.g. ``b`` of ``attr@b`` or ``instance: b``</span>
+<span class="sd">        :return: name and plugin of the section, or None if there never was such a section</span>
 <span class="sd">        """</span>
-        <span class="n">plugin</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_of_section</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">section</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">plugin</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
-        <span class="k">return</span> <span class="p">{</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">other</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_of_section</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">other</span> <span class="o">==</span> <span class="n">plugin</span> <span class="ow">and</span> <span class="n">name</span> <span class="o">!=</span> <span class="n">section</span><span class="p">}</span></div>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_of_section</span><span class="p">:</span>
+            <span class="n">matches</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sections_by_folded_name</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">casefold</span><span class="p">(),</span> <span class="p">())</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">matches</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">matches</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">PluginSection</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_of_section</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_configured_sections</span><span class="p">)</span></div>
 
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_index_sections</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conf</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Build the index behind :meth:`find_section` and remember the sections of *conf*</span>
+
+<span class="sd">        A section that is still loaded, but no longer part of the configuration, counts as configured. A section</span>
+<span class="sd">        without ``plugin_name`` keeps the plugin it had before.</span>
+
+<span class="sd">        :param conf: parsed plugin configuration</span>
+<span class="sd">        """</span>
+        <span class="n">loaded</span> <span class="o">=</span> <span class="p">{</span><span class="n">thread</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">thread</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_all_threads</span><span class="p">()}</span>
+        <span class="n">configured</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">plugin</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_of_section</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">loaded</span><span class="p">}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">conf</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">plugin</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_section_plugin_name</span><span class="p">(</span><span class="n">section</span><span class="p">)</span>
+            <span class="n">configured</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_remembered_sections</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">plugin</span><span class="p">)</span> <span class="k">if</span> <span class="n">plugin</span> <span class="o">==</span> <span class="n">UNKNOWN_PLUGIN</span> <span class="k">else</span> <span class="n">plugin</span>
+        <span class="n">folded</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">configured</span><span class="p">}</span>
+        <span class="n">remembered</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">p</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_remembered_sections</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">folded</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_remember_sections</span><span class="p">(</span><span class="n">remembered</span> <span class="o">|</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">p</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">configured</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span> <span class="o">!=</span> <span class="n">UNKNOWN_PLUGIN</span><span class="p">})</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_configured_sections</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">configured</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_of_section</span> <span class="o">=</span> <span class="n">remembered</span> <span class="o">|</span> <span class="n">configured</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_sections_by_folded_name</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_of_section</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_sections_by_folded_name</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">casefold</span><span class="p">(),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">names</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sections_by_folded_name</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_configured_sections</span><span class="o">.</span><span class="n">issuperset</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s1">'Plugin configuration sections </span><span class="si">{</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s1"> differ in upper/lower case only. Items reach '</span>
+                    <span class="sa">f</span><span class="s1">'them by the exact spelling only. Rename them, SmartHomeNG 3.0 will not accept such names'</span>
+                <span class="p">)</span>
+
+<div class="viewcode-block" id="Plugins.plugins_without_default_instance">
+<a class="viewcode-back" href="../../lib/plugin_class_plugins.html#lib.plugin.Plugins.plugins_without_default_instance">[Doku]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plugins_without_default_instance</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the loaded plugins that have named instances only although no section is marked as default instance</span>
+
+<span class="sd">        No instance of these plugins reads item attributes without ``@``, unless the item's ``instance`` names it.</span>
+
+<span class="sd">        :return: names of the loaded sections by plugin name</span>
+<span class="sd">        """</span>
+        <span class="n">sections</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">with_default</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_plugins_with_default</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">return_plugins</span><span class="p">():</span>
+            <span class="n">section</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">find_section</span><span class="p">(</span><span class="n">plugin</span><span class="o">.</span><span class="n">get_configname</span><span class="p">())</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">plugin</span><span class="p">,</span> <span class="n">SmartPlugin</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">section</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">sections</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">section</span><span class="o">.</span><span class="n">plugin</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">section</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">plugin</span><span class="o">.</span><span class="n">get_instance_name</span><span class="p">()</span> <span class="o">==</span> <span class="s1">''</span><span class="p">:</span>
+                <span class="n">with_default</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">section</span><span class="o">.</span><span class="n">plugin</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">plugin</span><span class="p">:</span> <span class="n">names</span> <span class="k">for</span> <span class="n">plugin</span><span class="p">,</span> <span class="n">names</span> <span class="ow">in</span> <span class="n">sections</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">plugin</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">with_default</span><span class="p">}</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_load_remembered_sections</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the plugin names of the sections seen so far by section name, empty if they cannot be read</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sections_file</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">{}</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">shyaml</span><span class="o">.</span><span class="n">yaml_load</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sections_file</span><span class="p">,</span> <span class="n">ignore_notfound</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">return</span> <span class="p">{}</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">plugin</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">plugin</span><span class="p">,</span> <span class="nb">str</span><span class="p">)}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_remember_sections</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sections</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Replace the remembered sections and save them if they changed</span>
+
+<span class="sd">        :param sections: plugin names by section name</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">sections</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_remembered_sections</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_remembered_sections</span> <span class="o">=</span> <span class="n">sections</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sections_file</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">shyaml</span><span class="o">.</span><span class="n">yaml_save</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sections_file</span><span class="p">,</span> <span class="n">sections</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'The names of the plugin sections cannot be saved to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sections_file</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_class_override</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">plg_conf</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
@@ -7455,9 +7586,25 @@
 <span class="sd">        Return the plugin name of a plugin.yaml section</span>
 
 <span class="sd">        :param plg_conf: loaded section of the plugin.yaml</span>
-<span class="sd">        :return: plugin name, or 'unknown' if the section does not define ``plugin_name``</span>
+<span class="sd">        :return: lower case plugin name, or 'unknown' if the section does not define ``plugin_name``</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">plg_conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'plugin_name'</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_class_override</span><span class="p">(</span><span class="n">plg_conf</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="s1">'unknown'</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">plg_conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'plugin_name'</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_class_override</span><span class="p">(</span><span class="n">plg_conf</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="n">UNKNOWN_PLUGIN</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_is_default_section</span><span class="p">(</span><span class="n">plg_conf</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return True if a plugin.yaml section is marked as default instance</span>
+
+<span class="sd">        The marks are ``instance: default`` and ``default_instance``, unless the latter has a false value.</span>
+
+<span class="sd">        :param plg_conf: loaded section of the plugin.yaml</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">plg_conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">KEY_INSTANCE</span><span class="p">)</span> <span class="o">==</span> <span class="n">INSTANCE_DEFAULT</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="n">KEY_DEFAULT_INSTANCE</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">plg_conf</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">plg_conf</span><span class="p">[</span><span class="n">KEY_DEFAULT_INSTANCE</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">Utils</span><span class="o">.</span><span class="n">to_bool</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_is_section_enabled</span><span class="p">(</span><span class="n">plg_conf</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -7496,12 +7643,14 @@
 
         <span class="c1"># first priority: manual default setting -- or no setting and single plugin use (use no instance name)</span>
         <span class="c1"># we retain "instance: default" as the only recognized use of "instance:" now</span>
-        <span class="k">if</span> <span class="n">KEY_DEFAULT_INSTANCE</span> <span class="ow">in</span> <span class="n">plg_conf</span> <span class="ow">or</span> <span class="n">plg_conf</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">KEY_INSTANCE</span><span class="p">,</span> <span class="s1">'foo'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'default'</span> <span class="ow">or</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_default_section</span><span class="p">(</span><span class="n">plg_conf</span><span class="p">):</span>
+            <span class="k">return</span> <span class="s1">''</span>
+        <span class="n">has_default</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_section_plugin_name</span><span class="p">(</span><span class="n">plg_conf</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins_with_default</span>
+        <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">has_default</span><span class="p">:</span>
             <span class="k">return</span> <span class="s1">''</span>
 
-        <span class="c1"># second priority: no manual settings, multiple plugins (use section name)</span>
-        <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="c1"># plugin is used multiple times and not default, return identifier</span>
+        <span class="c1"># second priority: no manual settings, multiple plugins or a disabled default section (use section name)</span>
+        <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">plg_name</span>
 
         <span class="c1"># we should not get here - we counted wrong or this is called after new plugins are loaded on the fly</span>
@@ -7993,7 +8142,13 @@
             <span class="k">return</span> <span class="kc">False</span>
 
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Reloading plugin </span><span class="si">{</span><span class="n">configname</span><span class="si">}</span><span class="s1">, step 4: load plugin'</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_restore_plugins</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="n">_conf</span><span class="p">,</span> <span class="n">was_alive</span><span class="p">)</span></div>
+        <span class="n">success</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_restore_plugins</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="n">_conf</span><span class="p">,</span> <span class="n">was_alive</span><span class="p">)</span>
+
+        <span class="c1"># lib.item imports this module</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">lib.item._internal._instance</span><span class="w"> </span><span class="kn">import</span> <span class="n">report_unread_attributes</span>
+
+        <span class="n">report_unread_attributes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="o">.</span><span class="n">items</span><span class="o">.</span><span class="n">return_items</span><span class="p">())</span>
+        <span class="k">return</span> <span class="n">success</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_restore_plugins</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">confignames</span><span class="p">,</span> <span class="n">conf</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">was_alive</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
