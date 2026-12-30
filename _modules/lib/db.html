@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.db &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 2c1d487) Dokumentation</title>
+  <title>lib.db &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit ec9a87f) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6bbfc2b4"></script>
+      <script src="../../_static/documentation_options.js?v=bb1186de"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -8236,6 +8236,41 @@
             <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">saved</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
                 <span class="nb">setattr</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_probe_connection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">socket_timeout</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Connect if necessary and execute a simple statement, see :meth:`verify`.</span>
+
+<span class="sd">        :param socket_timeout: Timeout for the handshake and the statement, or _KEEP_TIMEOUTS.</span>
+<span class="sd">        :return: None if the connection works, else the reason why that could not be checked.</span>
+<span class="sd">        :raises Exception: any error of the driver; the lock is released then.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">connected</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span><span class="p">(</span><span class="n">socket_timeout</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s1">'Database [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="si">}</span><span class="s1">]: Could not acquire lock to verify connection</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">lock_holder_description</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="s1">'could not acquire lock'</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1"># explicit cursor, as fetchone() without one takes the lock itself</span>
+            <span class="n">probe_cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">probe_cur</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># closed by another thread since the check above</span>
+                <span class="n">reason</span> <span class="o">=</span> <span class="s1">'connection closed between connect() and lock() acquisition'</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Database [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="si">}</span><span class="s1">]: </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s1">, retrying'</span><span class="p">)</span>
+                <span class="k">return</span> <span class="n">reason</span>
+            <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_socket_timeouts</span><span class="p">(</span><span class="n">socket_timeout</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">fetchone</span><span class="p">(</span><span class="s1">'SELECT 1'</span><span class="p">,</span> <span class="n">cur</span><span class="o">=</span><span class="n">probe_cur</span><span class="p">)</span>
+                <span class="n">probe_cur</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="c1"># On MySQL-family drivers autocommit is off</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Database [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="si">}</span><span class="s1">]: could not close verify() probe transaction: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
+
 <div class="viewcode-block" id="Database.verify">
 <a class="viewcode-back" href="../../lib/db.html#lib.db.Database.verify">[Doku]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">verify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">retry</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">probe_timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">5</span><span class="p">):</span>
@@ -8273,55 +8308,17 @@
         <span class="n">last_reason</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">while</span> <span class="n">retry</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">attempts</span> <span class="o">+=</span> <span class="mi">1</span>
-            <span class="n">locked</span> <span class="o">=</span> <span class="kc">False</span>
-
             <span class="k">try</span><span class="p">:</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">connected</span><span class="p">():</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span><span class="p">(</span><span class="n">socket_timeout</span><span class="p">)</span>
-
-                <span class="n">locked</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-
-                <span class="k">if</span> <span class="n">locked</span><span class="p">:</span>
-                    <span class="c1"># explicit cursor: fetchone(cur=None) now locks</span>
-                    <span class="c1"># internally, so a cur=None call from the same</span>
-                    <span class="c1"># thread would deadlock against itself.</span>
-                    <span class="n">probe_cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
-                    <span class="k">if</span> <span class="n">probe_cur</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                        <span class="c1"># connection was closed by another thread in between</span>
-                        <span class="c1"># us verifying and using it</span>
-                        <span class="n">last_reason</span> <span class="o">=</span> <span class="s1">'connection closed between connect() and lock() acquisition'</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Database [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="si">}</span><span class="s1">]: </span><span class="si">{</span><span class="n">last_reason</span><span class="si">}</span><span class="s1">, retrying'</span><span class="p">)</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
-                        <span class="n">retry</span> <span class="o">=</span> <span class="n">retry</span> <span class="o">-</span> <span class="mi">1</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_socket_timeouts</span><span class="p">(</span><span class="n">socket_timeout</span><span class="p">):</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">fetchone</span><span class="p">(</span><span class="s1">'SELECT 1'</span><span class="p">,</span> <span class="n">cur</span><span class="o">=</span><span class="n">probe_cur</span><span class="p">)</span>
-                            <span class="n">probe_cur</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-                            <span class="k">try</span><span class="p">:</span>
-                                <span class="c1"># On MySQL-family drivers autocommit is off</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
-                            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                                    <span class="sa">f</span><span class="s1">'Database [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="si">}</span><span class="s1">]: could not close verify() probe transaction: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span>
-                                <span class="p">)</span>
-                        <span class="n">retry</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">last_reason</span> <span class="o">=</span> <span class="s1">'could not acquire lock'</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                        <span class="s1">'Database [</span><span class="si">{}</span><span class="s1">]: Could not acquire lock to verify connection</span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock_holder_description</span><span class="p">()</span>
-                        <span class="p">)</span>
-                    <span class="p">)</span>
-                    <span class="n">retry</span> <span class="o">=</span> <span class="n">retry</span> <span class="o">-</span> <span class="mi">1</span>
-
+                <span class="n">failure</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_probe_connection</span><span class="p">(</span><span class="n">socket_timeout</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="n">last_reason</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'connection error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span>
+                <span class="n">failure</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'connection error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Database [</span><span class="si">{}</span><span class="s1">]: Connection error </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="n">e</span><span class="p">))</span>
-                <span class="k">if</span> <span class="n">locked</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-                <span class="n">retry</span> <span class="o">=</span> <span class="n">retry</span> <span class="o">-</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">failure</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">retry</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">last_reason</span> <span class="o">=</span> <span class="n">failure</span>
+                <span class="n">retry</span> <span class="o">-=</span> <span class="mi">1</span>
 
             <span class="k">if</span> <span class="n">retry</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
                 <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">delay</span><span class="p">)</span>

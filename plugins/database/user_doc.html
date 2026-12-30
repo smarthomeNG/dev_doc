@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>database Update &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 2c1d487) Dokumentation</title>
+  <title>database Update &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit ec9a87f) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6bbfc2b4"></script>
+      <script src="../../_static/documentation_options.js?v=bb1186de"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -7189,7 +7189,8 @@ Abfragen aus dem Admin Interface und der smartVISU ins Leere laufen und Fehlerme
 Grenze nicht.</p></li>
 <li><p>Beim ersten Start nach einem Update kann die Schema-Migration auf Version 7 (neue Spalte
 <code class="docutils literal notranslate"><span class="pre">val_quality</span></code>) auf MariaDB vor 10.3 lange dauern, da die komplette Log-Tabelle neu
-aufgebaut wird.</p></li>
+aufgebaut wird.
+Dasselbe gilt für die Migration auf Version 12 (neue Spalte <code class="docutils literal notranslate"><span class="pre">compaction</span></code>).</p></li>
 <li><p>Die Auswertungsfunktionen <code class="docutils literal notranslate"><span class="pre">diff</span></code> und <code class="docutils literal notranslate"><span class="pre">differentiate</span></code> benötigen Window-Funktionen:
 MariaDB ab 10.2, MySQL ab 8.0, SQLite ab 3.25. PostgreSQL unterstützt Window-Funktionen
 bereits seit Version 8.4 (2009) - hier ist keine Mindestversion zu beachten.</p></li>
@@ -7355,13 +7356,14 @@ automatisch auf <code class="docutils literal notranslate"><span class="pre">del
 <code class="docutils literal notranslate"><span class="pre">database_maxage_action</span></code> nicht <code class="docutils literal notranslate"><span class="pre">delete</span></code> ist. Ohne Angabe gilt der Plugin-Parameter
 <code class="docutils literal notranslate"><span class="pre">default_maxage_interval</span></code>. Intervalle von mehreren ganzen Stunden beginnen nach Ortszeit, <code class="docutils literal notranslate"><span class="pre">24h</span></code>
 also um Mitternacht. Die übrigen richten sich nach UTC.</p>
-<p>Ein verdichteter Eintrag wird an seiner Dauer erkannt, sie ist deshalb immer genau ein Intervall. Eine nach
-Dauer gewichtete Auswertung weicht dadurch an den Tagen der Zeitumstellung um eine Stunde ab. Mit einer
-Version vor 2.0.4 nach UTC verdichtete Einträge können sich einmalig um wenige Stunden mit dem ersten nach
-Ortszeit verdichteten überschneiden.</p>
-<p>Der aktuelle Wert eines Items zählt bei <code class="docutils literal notranslate"><span class="pre">sum</span></code> und <code class="docutils literal notranslate"><span class="pre">countall</span></code> in jedem verdichteten Intervall mit, in dem er
-gilt, also mehrfach, wenn er länger als <code class="docutils literal notranslate"><span class="pre">database_maxage</span></code> unverändert ist. Bei <code class="docutils literal notranslate"><span class="pre">first</span></code> ist er dann auch der
-erste Wert der folgenden Intervalle.</p>
+<p>An den Tagen der Zeitumstellung dauert ein Intervall von <code class="docutils literal notranslate"><span class="pre">24h</span></code> 23 bzw. 25 Stunden, der verdichtete Eintrag
+ebenso.</p>
+<p>Wird das Intervall später vergrößert, werden auch bereits verdichtete Einträge zu den größeren Intervallen
+zusammengefasst. Wird es verkleinert, bleiben sie unverändert. Bei Einträgen, die eine Version vor 2.1.0
+verdichtet hat, werden <code class="docutils literal notranslate"><span class="pre">countall</span></code> und <code class="docutils literal notranslate"><span class="pre">integrate</span></code> durch ein Vergrößern oder Verkleinern falsch, bei
+<code class="docutils literal notranslate"><span class="pre">str</span></code>-Items gilt das für <code class="docutils literal notranslate"><span class="pre">countall</span></code> nach dem Vergrößern immer.</p>
+<p>Bei <code class="docutils literal notranslate"><span class="pre">sum</span></code>, <code class="docutils literal notranslate"><span class="pre">countall</span></code> und <code class="docutils literal notranslate"><span class="pre">first</span></code> zählt ein Wert nur in dem Intervall, in dem er begonnen hat, auch wenn er
+noch aktuell ist. Ein Intervall, in dem kein neuer Wert begonnen hat, erhält dann keinen Eintrag.</p>
 </dd>
 </dl>
 <p>Beide Attribute haben bewusst <strong>keinen</strong> Standardwert direkt am Item-Attribut, damit die
