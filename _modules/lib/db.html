@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.db &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit be1c81f) Dokumentation</title>
+  <title>lib.db &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 2c1d487) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=88b4359a"></script>
+      <script src="../../_static/documentation_options.js?v=6bbfc2b4"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -7129,6 +7129,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
 
@@ -7158,6 +7159,10 @@
 <span class="sd">    on setup() staying cheap to call.</span>
 <span class="sd">    """</span></div>
 
+
+
+<span class="c1"># verify()/_connect(): leave the socket timeouts alone (None means "no timeout")</span>
+<span class="n">_KEEP_TIMEOUTS</span> <span class="o">=</span> <span class="nb">object</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_sh_db_query_timeout</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -7515,6 +7520,17 @@
 <a class="viewcode-back" href="../../lib/db.html#lib.db.Database.connect">[Doku]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Connects to the database"""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_connect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">probe_timeout</span><span class="o">=</span><span class="n">_KEEP_TIMEOUTS</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Open a new connection</span>
+
+<span class="sd">        :param probe_timeout: pymysql only - read/write timeout for the handshake, the new</span>
+<span class="sd">            connection keeps the configured timeouts afterwards. None disables the timeout for the</span>
+<span class="sd">            handshake, _KEEP_TIMEOUTS uses the configured ones throughout</span>
+<span class="sd">        """</span>
         <span class="n">timeout</span> <span class="o">=</span> <span class="n">_sh_db_query_timeout</span><span class="p">()</span>
         <span class="k">with</span> <span class="n">_hang_watchdog</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="s1">'connect() waiting for db lock'</span><span class="p">,</span> <span class="n">timeout</span><span class="p">):</span>
             <span class="n">locked</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
@@ -7525,7 +7541,14 @@
                 <span class="p">)</span>
             <span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dbapi</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">probe_timeout</span> <span class="ow">is</span> <span class="n">_KEEP_TIMEOUTS</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dbapi</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">probe_params</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="p">,</span> <span class="s1">'read_timeout'</span><span class="p">:</span> <span class="n">probe_timeout</span><span class="p">,</span> <span class="s1">'write_timeout'</span><span class="p">:</span> <span class="n">probe_timeout</span><span class="p">}</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dbapi</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="o">**</span><span class="n">probe_params</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'read_timeout'</span><span class="p">,</span> <span class="s1">'write_timeout'</span><span class="p">):</span>
+                    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="p">,</span> <span class="sa">f</span><span class="s1">'_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">):</span>
+                        <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="p">,</span> <span class="sa">f</span><span class="s1">'_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">))</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_wal_mode</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_apply_wal_mode_locked</span><span class="p">()</span>
             <span class="k">else</span><span class="p">:</span>
@@ -7542,8 +7565,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_connected</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
             <span class="s1">'Database [</span><span class="si">{}</span><span class="s1">]: Connected with </span><span class="si">{}</span><span class="s1"> using "</span><span class="si">{}</span><span class="s1">" style'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_format_output</span><span class="p">)</span>
-        <span class="p">)</span></div>
-
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_apply_wal_mode_locked</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Switch this connection's database file to WAL journal mode.</span>
@@ -8189,9 +8211,34 @@
         <span class="p">)</span></div>
 
 
+    <span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_socket_timeouts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">seconds</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Limit the open connection's pymysql socket timeouts while the block runs</span>
+
+<span class="sd">        The caller must hold self._fdb_lock. pymysql reads these private attributes on every</span>
+<span class="sd">        read/write, hence changing them on a live connection works; hasattr-guarded as they may</span>
+<span class="sd">        be renamed.</span>
+
+<span class="sd">        :param seconds: read/write timeout inside the block, None for no timeout, _KEEP_TIMEOUTS to</span>
+<span class="sd">            change nothing</span>
+<span class="sd">        """</span>
+        <span class="n">conn</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span>
+        <span class="n">saved</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">seconds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">_KEEP_TIMEOUTS</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'_read_timeout'</span><span class="p">,</span> <span class="s1">'_write_timeout'</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+                    <span class="n">saved</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+                    <span class="nb">setattr</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">seconds</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">yield</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">saved</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="nb">setattr</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
 <div class="viewcode-block" id="Database.verify">
 <a class="viewcode-back" href="../../lib/db.html#lib.db.Database.verify">[Doku]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">verify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">retry</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">probe_timeout</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">verify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">retry</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">delay</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">probe_timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">5</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Verifies the connection status and reconnets if required</span>
 
 <span class="sd">        The connected status of the connection will be checked by executing</span>
@@ -8213,58 +8260,41 @@
 
 <span class="sd">        probe_timeout (pymysql only, default 5s): a "SELECT 1" probe</span>
 <span class="sd">        doesn't need the full db_query_timeout (60s default) a real query</span>
-<span class="sd">        gets. Overrides pymysql's read_timeout/write_timeout for the</span>
-<span class="sd">        duration of this call, then restores them (finally block below) -</span>
-<span class="sd">        including on an already-open connection, since pymysql applies</span>
-<span class="sd">        these fresh on every read/write rather than caching them at</span>
-<span class="sd">        connect time. hasattr-guarded: read_timeout is not part of</span>
-<span class="sd">        pymysql's public API and could be renamed in a future version, in</span>
-<span class="sd">        which case this silently no-ops instead of raising. Scoped to the</span>
-<span class="sd">        'pymysql' driver name, not the wider _pymysql_driver_names set -</span>
-<span class="sd">        MySQLdb/mysql.connector may name this attribute differently.</span>
+<span class="sd">        gets. Limits the handshake of a connection opened here and the probe</span>
+<span class="sd">        itself; the latter only while this thread holds the lock, so queries</span>
+<span class="sd">        of other threads and self._params keep the configured timeouts.</span>
+<span class="sd">        Scoped to the 'pymysql' driver name, not the wider</span>
+<span class="sd">        _pymysql_driver_names set - MySQLdb/mysql.connector may name the</span>
+<span class="sd">        connection attributes differently.</span>
 <span class="sd">        """</span>
-        <span class="n">is_pymysql</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dbapi</span><span class="p">,</span> <span class="s1">'__name__'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'pymysql'</span>
-        <span class="n">saved_read_timeout</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'read_timeout'</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_pymysql</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">saved_write_timeout</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'write_timeout'</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_pymysql</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">is_pymysql</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="p">[</span><span class="s1">'read_timeout'</span><span class="p">]</span> <span class="o">=</span> <span class="n">probe_timeout</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="p">[</span><span class="s1">'write_timeout'</span><span class="p">]</span> <span class="o">=</span> <span class="n">probe_timeout</span>
+        <span class="n">socket_timeout</span> <span class="o">=</span> <span class="n">probe_timeout</span> <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dbapi</span><span class="p">,</span> <span class="s1">'__name__'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'pymysql'</span> <span class="k">else</span> <span class="n">_KEEP_TIMEOUTS</span>
 
         <span class="n">attempts</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">last_reason</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="k">while</span> <span class="n">retry</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">attempts</span> <span class="o">+=</span> <span class="mi">1</span>
-                <span class="n">locked</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">while</span> <span class="n">retry</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">attempts</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">locked</span> <span class="o">=</span> <span class="kc">False</span>
 
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">connected</span><span class="p">():</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
-                    <span class="k">elif</span> <span class="n">is_pymysql</span><span class="p">:</span>
-                        <span class="c1"># Already-open connection: connect() won't run again</span>
-                        <span class="c1"># this time round, so the live socket's timeout (set</span>
-                        <span class="c1"># when it was originally opened) needs overriding</span>
-                        <span class="c1"># directly - see probe_timeout note above.</span>
-                        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="p">,</span> <span class="s1">'_read_timeout'</span><span class="p">):</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">_read_timeout</span> <span class="o">=</span> <span class="n">probe_timeout</span>
-                        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="p">,</span> <span class="s1">'_write_timeout'</span><span class="p">):</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">_write_timeout</span> <span class="o">=</span> <span class="n">probe_timeout</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">connected</span><span class="p">():</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_connect</span><span class="p">(</span><span class="n">socket_timeout</span><span class="p">)</span>
 
-                    <span class="n">locked</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+                <span class="n">locked</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 
-                    <span class="k">if</span> <span class="n">locked</span><span class="p">:</span>
-                        <span class="c1"># explicit cursor: fetchone(cur=None) now locks</span>
-                        <span class="c1"># internally, so a cur=None call from the same</span>
-                        <span class="c1"># thread would deadlock against itself.</span>
-                        <span class="n">probe_cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
-                        <span class="k">if</span> <span class="n">probe_cur</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                            <span class="c1"># connection was closed by another thread in between</span>
-                            <span class="c1"># us verifying and using it</span>
-                            <span class="n">last_reason</span> <span class="o">=</span> <span class="s1">'connection closed between connect() and lock() acquisition'</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Database [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="si">}</span><span class="s1">]: </span><span class="si">{</span><span class="n">last_reason</span><span class="si">}</span><span class="s1">, retrying'</span><span class="p">)</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
-                            <span class="n">retry</span> <span class="o">=</span> <span class="n">retry</span> <span class="o">-</span> <span class="mi">1</span>
-                        <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">locked</span><span class="p">:</span>
+                    <span class="c1"># explicit cursor: fetchone(cur=None) now locks</span>
+                    <span class="c1"># internally, so a cur=None call from the same</span>
+                    <span class="c1"># thread would deadlock against itself.</span>
+                    <span class="n">probe_cur</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+                    <span class="k">if</span> <span class="n">probe_cur</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="c1"># connection was closed by another thread in between</span>
+                        <span class="c1"># us verifying and using it</span>
+                        <span class="n">last_reason</span> <span class="o">=</span> <span class="s1">'connection closed between connect() and lock() acquisition'</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Database [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="si">}</span><span class="s1">]: </span><span class="si">{</span><span class="n">last_reason</span><span class="si">}</span><span class="s1">, retrying'</span><span class="p">)</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
+                        <span class="n">retry</span> <span class="o">=</span> <span class="n">retry</span> <span class="o">-</span> <span class="mi">1</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_socket_timeouts</span><span class="p">(</span><span class="n">socket_timeout</span><span class="p">):</span>
                             <span class="bp">self</span><span class="o">.</span><span class="n">fetchone</span><span class="p">(</span><span class="s1">'SELECT 1'</span><span class="p">,</span> <span class="n">cur</span><span class="o">=</span><span class="n">probe_cur</span><span class="p">)</span>
                             <span class="n">probe_cur</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
                             <span class="k">try</span><span class="p">:</span>
@@ -8274,46 +8304,35 @@
                                 <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
                                     <span class="sa">f</span><span class="s1">'Database [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="si">}</span><span class="s1">]: could not close verify() probe transaction: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span>
                                 <span class="p">)</span>
-                            <span class="n">retry</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">last_reason</span> <span class="o">=</span> <span class="s1">'could not acquire lock'</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                            <span class="s1">'Database [</span><span class="si">{}</span><span class="s1">]: Could not acquire lock to verify connection</span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock_holder_description</span><span class="p">()</span>
-                            <span class="p">)</span>
-                        <span class="p">)</span>
-                        <span class="n">retry</span> <span class="o">=</span> <span class="n">retry</span> <span class="o">-</span> <span class="mi">1</span>
-
-                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                    <span class="n">last_reason</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'connection error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Database [</span><span class="si">{}</span><span class="s1">]: Connection error </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="n">e</span><span class="p">))</span>
-                    <span class="k">if</span> <span class="n">locked</span><span class="p">:</span>
+                        <span class="n">retry</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">last_reason</span> <span class="o">=</span> <span class="s1">'could not acquire lock'</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                        <span class="s1">'Database [</span><span class="si">{}</span><span class="s1">]: Could not acquire lock to verify connection</span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock_holder_description</span><span class="p">()</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
                     <span class="n">retry</span> <span class="o">=</span> <span class="n">retry</span> <span class="o">-</span> <span class="mi">1</span>
 
-                <span class="k">if</span> <span class="n">retry</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">delay</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">last_reason</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'connection error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Database [</span><span class="si">{}</span><span class="s1">]: Connection error </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="n">e</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">locked</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                <span class="n">retry</span> <span class="o">=</span> <span class="n">retry</span> <span class="o">-</span> <span class="mi">1</span>
 
-            <span class="bp">self</span><span class="o">.</span><span class="n">_last_verify_reason</span> <span class="o">=</span> <span class="n">last_reason</span>
-            <span class="k">if</span> <span class="n">retry</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                    <span class="s1">'Database [</span><span class="si">{}</span><span class="s1">]: verify() gave up after </span><span class="si">{}</span><span class="s1"> attempt(s) (</span><span class="si">{}</span><span class="s1">)</span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="n">attempts</span><span class="p">,</span> <span class="n">last_reason</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock_holder_description</span><span class="p">()</span>
-                    <span class="p">)</span>
+            <span class="k">if</span> <span class="n">retry</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">delay</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_last_verify_reason</span> <span class="o">=</span> <span class="n">last_reason</span>
+        <span class="k">if</span> <span class="n">retry</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="s1">'Database [</span><span class="si">{}</span><span class="s1">]: verify() gave up after </span><span class="si">{}</span><span class="s1"> attempt(s) (</span><span class="si">{}</span><span class="s1">)</span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span> <span class="n">attempts</span><span class="p">,</span> <span class="n">last_reason</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock_holder_description</span><span class="p">()</span>
                 <span class="p">)</span>
-        <span class="k">finally</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">is_pymysql</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="p">[</span><span class="s1">'read_timeout'</span><span class="p">]</span> <span class="o">=</span> <span class="n">saved_read_timeout</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="p">[</span><span class="s1">'write_timeout'</span><span class="p">]</span> <span class="o">=</span> <span class="n">saved_write_timeout</span>
-                <span class="c1"># Whatever connection exists now must have the real timeout restored too -</span>
-                <span class="c1"># future real queries on it must not inherit the short probe value.</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="p">,</span> <span class="s1">'_read_timeout'</span><span class="p">):</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">_read_timeout</span> <span class="o">=</span> <span class="n">saved_read_timeout</span>
-                    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="p">,</span> <span class="s1">'_write_timeout'</span><span class="p">):</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="o">.</span><span class="n">_write_timeout</span> <span class="o">=</span> <span class="n">saved_write_timeout</span>
+            <span class="p">)</span>
 
         <span class="k">return</span> <span class="n">retry</span></div>
 
@@ -8428,21 +8447,21 @@
         <span class="k">if</span> <span class="n">input_token</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">output_token</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">(</span><span class="n">stmt</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
 
-        <span class="n">cnt</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">numbers</span> <span class="o">=</span> <span class="n">itertools</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">param_result</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">OrderedDict</span><span class="p">()</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="o">*</span><span class="n">groups</span><span class="p">):</span>
+<span class="w">            </span><span class="sd">"""Output placeholder for the next parameter, matched with *groups*"""</span>
+            <span class="n">args</span> <span class="o">=</span> <span class="p">[</span><span class="nb">next</span><span class="p">(</span><span class="n">numbers</span><span class="p">),</span> <span class="o">*</span><span class="n">groups</span><span class="p">]</span>
+            <span class="n">param_result</span><span class="p">[</span><span class="n">output_name</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)]</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="n">input_name</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)]</span>
+            <span class="k">return</span> <span class="n">output_token</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+
+        <span class="c1"># one pass over the statement, rebuilding it per parameter takes quadratic time</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">input_token</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="k">while</span> <span class="n">input_token</span> <span class="ow">in</span> <span class="n">stmt</span><span class="p">:</span>
-                <span class="n">stmt</span> <span class="o">=</span> <span class="n">stmt</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">input_token</span><span class="p">,</span> <span class="n">output_token</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">cnt</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
-                <span class="n">args</span> <span class="o">=</span> <span class="p">[</span><span class="n">cnt</span><span class="p">]</span>
-                <span class="n">param_result</span><span class="p">[</span><span class="n">output_name</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)]</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="n">input_name</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)]</span>
-                <span class="n">cnt</span> <span class="o">=</span> <span class="n">cnt</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span> <span class="o">=</span> <span class="n">stmt</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">input_token</span><span class="p">)</span>
+            <span class="n">stmt</span> <span class="o">=</span> <span class="n">first</span> <span class="o">+</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">convert</span><span class="p">()</span> <span class="o">+</span> <span class="n">part</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">others</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">input_token</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">stmt</span><span class="p">):</span>
-                <span class="n">args</span> <span class="o">=</span> <span class="p">[</span><span class="n">cnt</span><span class="p">]</span>
-                <span class="n">args</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">groups</span><span class="p">())</span>
-                <span class="n">stmt</span> <span class="o">=</span> <span class="n">stmt</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">output_token</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
-                <span class="n">param_result</span><span class="p">[</span><span class="n">output_name</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)]</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="n">input_name</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)]</span>
-                <span class="n">cnt</span> <span class="o">=</span> <span class="n">cnt</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">stmt</span> <span class="o">=</span> <span class="n">input_token</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="k">lambda</span> <span class="n">match</span><span class="p">:</span> <span class="n">convert</span><span class="p">(</span><span class="o">*</span><span class="n">match</span><span class="o">.</span><span class="n">groups</span><span class="p">()),</span> <span class="n">stmt</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="p">(</span><span class="n">stmt</span><span class="p">,</span> <span class="n">param_result</span><span class="p">)</span></div>
 

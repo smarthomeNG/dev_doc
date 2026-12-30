@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>database Update &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit be1c81f) Dokumentation</title>
+  <title>database Update &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 2c1d487) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=88b4359a"></script>
+      <script src="../../_static/documentation_options.js?v=6bbfc2b4"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -7264,7 +7264,9 @@ Beispiel der Verlauf eines Werts über Jahre hinweg als Tagesmittelwert erhalten
 minütlichen Rohdaten irgendwann gelöscht werden.</p>
 <p>Die Kompaktierung läuft im selben Turnus wie das bisherige Löschen (Parameter <code class="docutils literal notranslate"><span class="pre">removeold_cycle</span></code>)
 und arbeitet sich - genau wie das Löschen - in begrenzten Schritten durch alte Daten (Parameter
-<code class="docutils literal notranslate"><span class="pre">max_aggregate_intervals</span></code>), um die Datenbank nicht mit einem einzigen großen Durchlauf zu blockieren.</p>
+<code class="docutils literal notranslate"><span class="pre">max_aggregate_intervals</span></code>), um die Datenbank nicht mit einem einzigen großen Durchlauf zu blockieren.
+Items mit einem größeren Rückstand werden dabei zusätzlich zu den übrigen Items bearbeitet, sodass keines
+auf das andere warten muss.</p>
 <p>Auf PostgreSQL+TimescaleDB kann diese Kompaktierung alternativ vom Datenbank-Server selbst
 übernommen werden (<code class="docutils literal notranslate"><span class="pre">timescale_native_aggregation</span></code>) - siehe „PostgreSQL+TimescaleDB
 Unterstützung“ weiter unten.</p>
@@ -7341,6 +7343,9 @@ Einzelauswertungen“ weiter unten. <code class="docutils literal notranslate"><
 tatsächlich gespeicherten Wert bei, statt etwas zu berechnen, und sind deshalb die einzigen
 Funktionen, die auch für Items vom Typ <code class="docutils literal notranslate"><span class="pre">str</span></code> sinnvoll funktionieren (z.B. um den letzten
 Status-Text eines Tages zu behalten, statt nur die Anzahl der Statuswechsel zu zählen).</p>
+<p>Gilt ein Wert über das Ende eines Intervalls hinaus, zählt er bei <code class="docutils literal notranslate"><span class="pre">avg</span></code>, <code class="docutils literal notranslate"><span class="pre">duty_cycle</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code>
+und <code class="docutils literal notranslate"><span class="pre">last</span></code> auch in den folgenden Intervallen, bei <code class="docutils literal notranslate"><span class="pre">avg</span></code> und <code class="docutils literal notranslate"><span class="pre">duty_cycle</span></code> jeweils nur mit dem Anteil
+im Intervall. Ein lange unveränderter Wert ergibt dadurch einen Eintrag je Intervall.</p>
 <p>Ist ein Wert für den Typ des Items ungültig (z.B. <code class="docutils literal notranslate"><span class="pre">sum</span></code> bei einem <code class="docutils literal notranslate"><span class="pre">str</span></code>-Item, dessen
 numerische Spalte immer leer ist), wird dies beim Start als Fehler geloggt und für dieses Item
 automatisch auf <code class="docutils literal notranslate"><span class="pre">delete</span></code> zurückgefallen.</p>
@@ -7348,7 +7353,15 @@ automatisch auf <code class="docutils literal notranslate"><span class="pre">del
 <dt><code class="docutils literal notranslate"><span class="pre">database_maxage_interval</span></code></dt><dd><p>Größe eines Kompaktierungsintervalls, im gleichen Format wie <code class="docutils literal notranslate"><span class="pre">cycle</span></code>/<code class="docutils literal notranslate"><span class="pre">autotimer</span></code>
 (z.B. <code class="docutils literal notranslate"><span class="pre">24h</span></code>, <code class="docutils literal notranslate"><span class="pre">30m</span></code> - <strong>kein</strong> <code class="docutils literal notranslate"><span class="pre">d</span></code>-Suffix für Tage). Nur relevant, wenn
 <code class="docutils literal notranslate"><span class="pre">database_maxage_action</span></code> nicht <code class="docutils literal notranslate"><span class="pre">delete</span></code> ist. Ohne Angabe gilt der Plugin-Parameter
-<code class="docutils literal notranslate"><span class="pre">default_maxage_interval</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">default_maxage_interval</span></code>. Intervalle von mehreren ganzen Stunden beginnen nach Ortszeit, <code class="docutils literal notranslate"><span class="pre">24h</span></code>
+also um Mitternacht. Die übrigen richten sich nach UTC.</p>
+<p>Ein verdichteter Eintrag wird an seiner Dauer erkannt, sie ist deshalb immer genau ein Intervall. Eine nach
+Dauer gewichtete Auswertung weicht dadurch an den Tagen der Zeitumstellung um eine Stunde ab. Mit einer
+Version vor 2.0.4 nach UTC verdichtete Einträge können sich einmalig um wenige Stunden mit dem ersten nach
+Ortszeit verdichteten überschneiden.</p>
+<p>Der aktuelle Wert eines Items zählt bei <code class="docutils literal notranslate"><span class="pre">sum</span></code> und <code class="docutils literal notranslate"><span class="pre">countall</span></code> in jedem verdichteten Intervall mit, in dem er
+gilt, also mehrfach, wenn er länger als <code class="docutils literal notranslate"><span class="pre">database_maxage</span></code> unverändert ist. Bei <code class="docutils literal notranslate"><span class="pre">first</span></code> ist er dann auch der
+erste Wert der folgenden Intervalle.</p>
 </dd>
 </dl>
 <p>Beide Attribute haben bewusst <strong>keinen</strong> Standardwert direkt am Item-Attribut, damit die
