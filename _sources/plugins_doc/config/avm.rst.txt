@@ -39,7 +39,7 @@ Anforderungen
 
 
 
- - Minimum SmartHomeNG Version: **1.8**
+ - Minimum SmartHomeNG Version: **2.1.0-dev.3**
 
 Konfiguration
 =============
@@ -60,10 +60,20 @@ avm_home_automation
 ===================
 
 
-(optional) Aktiviert oder deaktiviert den Zugriff auf AVM Smarthome Geräte mit dem AHA HTTP Interface.
+(veraltet, bitte "avm_smarthome" verwenden) "true" entspricht "avm_smarthome=AHA" und wird nur ausgewertet, wenn "avm_smarthome" nicht gesetzt ist
 
  - Datentyp: **bool**
  - Standardwert: **False**
+
+
+avm_smarthome
+=============
+
+
+(optional) Schnittstelle für den Zugriff auf Smarthome Geräte
+
+ - Datentyp: **str**
+ - Standardwert: **none**
 
 
 call_monitor
@@ -80,7 +90,7 @@ call_monitor_incoming_filter
 ============================
 
 
-(optional) Filter, auf welche eigenen Rufnummern (oder Teile davon) der Callmonitor reagieren soll. Ist der Filter leer, werden alle eigenen Rufnummern überwacht. Wird ein Filterstring bspw. "12234" angegeben, werden nur die eigenen Anschlussnummern, die "12234" enthalten, vom CallMonitor verarbeitet.
+(optional) Filter, auf welche eigenen Rufnummern (oder Teile davon) der Callmonitor bei eingehenden Anrufen reagieren soll. Ist der Filter leer, werden alle eigenen Rufnummern überwacht. Wird ein Filterstring bspw. "12234" angegeben, werden nur eingehende Anrufe auf eigene Anschlussnummern, die "12234" enthalten, vom CallMonitor verarbeitet. Ausgehende Anrufe werden nicht gefiltert.
 
  - Datentyp: **str**
 
@@ -119,6 +129,15 @@ password
 
 
 (optional) Passwort für den Login. Wird in der Regel immer benötigt und aus Sicherheitsgründen empfohlen.
+
+ - Datentyp: **str**
+
+
+pause_item
+==========
+
+
+(optional) Item, um die Ausführung des Plugins zu steuern
 
  - Datentyp: **str**
 
@@ -184,7 +203,7 @@ avm_ain
 =======
 
 
-(optional) Definition der AktorIdentifikationsNummer (AIN) Items vom avm_data_types für `AHA-Interface`. Nur für diese Items mandatory! Kann am Item selbst oder an einem bis zu 5 Ebenen darüber liegenden Item definiert werden; die nächstgelegene Definition gilt.
+(optional) Definition der AktorIdentifikationsNummer (AIN) Items vom avm_data_types für `Smarthome-Interface`. Nur für diese Items mandatory! Kann am Item selbst oder an einem bis zu 5 Ebenen darüber liegenden Item definiert werden; die nächstgelegene Definition gilt.
 
  - Datentyp: **str**
 
@@ -202,7 +221,7 @@ avm_data_type
 =============
 
 
-AVM Datentyp des jeweiligen Items.
+AVM Datentyp des jeweiligen Items. In eckigen Klammern stehen Zugriff (ro = nur lesen, wo = nur schreiben, rw = lesen und schreiben), Item-Typ und bei Smarthome Geräten die Schnittstellen, über die der Wert verfügbar ist.
 
  - Datentyp: **str**
 
@@ -212,7 +231,6 @@ AVM Datentyp des jeweiligen Items.
    - **serial_number**
    - **software_version**
    - **hardware_version**
-   - **manufacturer**
    - **product_class**
    - **manufacturer_oui**
    - **model_name**
@@ -363,6 +381,31 @@ AVM Datentyp des jeweiligen Items.
    - **statistics_voltage**
    - **statistics_power**
    - **statistics_energy**
+   - **statistics_energy_daily**
+   - **statistics_energy_24h**
+   - **statistics_energy_week**
+   - **unit_type**
+   - **update_available**
+   - **product_category**
+   - **thermostat_state**
+   - **temperature_lock**
+   - **temperature_lock_min**
+   - **temperature_lock_max**
+   - **adaptive_heating_active**
+   - **next_change_time**
+   - **next_change_temperature**
+   - **current**
+   - **outlet_state**
+   - **smartmeter_state**
+   - **electricity_rate**
+   - **co2_emission**
+   - **illuminance**
+   - **alert_type**
+   - **last_alert_time**
+   - **last_button_time**
+   - **blind_action**
+   - **template_apply**
+   - **trigger_enabled**
 
 
 avm_deflection_index
@@ -380,7 +423,7 @@ avm_incoming_allowed
 ====================
 
 
-(optional) Definition der erlaubten eingehenden Rufnummer in Items vom avm_data_type `monitor_trigger`.
+(optional) Definition der erlaubten eingehenden Rufnummer in Items vom avm_data_type `monitor_trigger`. Die Nummer in Anführungszeichen setzen, sonst geht die führende 0 bzw. das + verloren.
 
  - Datentyp: **str**
 
@@ -418,7 +461,7 @@ avm_target_number
 =================
 
 
-(optional) Definition der erlaubten angerufenen Rufnummer in Items vom avm_data_type `monitor_trigger`.
+(optional) Definition der erlaubten angerufenen Rufnummer in Items vom avm_data_type `monitor_trigger`. Die Nummer in Anführungszeichen setzen, sonst geht die führende 0 bzw. das + verloren.
 
  - Datentyp: **str**
 
@@ -456,8 +499,7 @@ aha_alert
 
 
 .. treeview::
-     - :dir:`folder` **aha_alert** (`foo`, ---)
-         - :dir:`file` **state** (`bool`, ---)
+     - :dir:`file` **aha_alert** (`foo`, ---)
 
 
 aha_blind
@@ -465,9 +507,7 @@ aha_blind
 
 
 .. treeview::
-     - :dir:`folder` **aha_blind** (`foo`, ---)
-         - :dir:`file` **blind_mode** (`str`, ---)
-         - :dir:`file` **endpositionsset** (`bool`, ---)
+     - :dir:`file` **aha_blind** (`foo`, ---)
 
 
 aha_button
@@ -475,9 +515,7 @@ aha_button
 
 
 .. treeview::
-     - :dir:`folder` **aha_button** (`foo`, ---)
-         - :dir:`file` **battery_low** (`bool`, ---)
-         - :dir:`file` **battery_level** (`num`, ---)
+     - :dir:`file` **aha_button** (`foo`, ---)
 
 
 aha_color
@@ -485,16 +523,7 @@ aha_color
 
 
 .. treeview::
-     - :dir:`folder` **aha_color** (`foo`, ---)
-         - :dir:`file` **color_mode** (`num`, ---)
-         - :dir:`file` **supported_color_mode** (`num`, ---)
-         - :dir:`file` **fullcolorsupport** (`bool`, ---)
-         - :dir:`file` **mapped** (`bool`, ---)
-         - :dir:`file` **hue** (`num`, ---)
-         - :dir:`file` **saturation** (`num`, ---)
-         - :dir:`file` **unmapped_hue** (`num`, ---)
-         - :dir:`file` **unmapped_saturation** (`num`, ---)
-         - :dir:`file` **colortemperature** (`num`, ---)
+     - :dir:`file` **aha_color** (`foo`, ---)
 
 
 aha_general
@@ -502,14 +531,7 @@ aha_general
 
 
 .. treeview::
-     - :dir:`folder` **aha_general** (`foo`, ---)
-         - :dir:`file` **name** (`str`, ---)
-         - :dir:`file` **identifier** (`str`, ---)
-         - :dir:`file` **productname** (`str`, ---)
-         - :dir:`file` **manufacturer** (`str`, ---)
-         - :dir:`file` **firmware_version** (`str`, ---)
-         - :dir:`file` **present** (`bool`, ---)
-         - :dir:`file` **functions** (`list`, ---)
+     - :dir:`file` **aha_general** (`foo`, ---)
 
 
 aha_humidity_sensor
@@ -517,8 +539,7 @@ aha_humidity_sensor
 
 
 .. treeview::
-     - :dir:`folder` **aha_humidity_sensor** (`foo`, ---)
-         - :dir:`file` **humidity** (`num`, ---)
+     - :dir:`file` **aha_humidity_sensor** (`foo`, ---)
 
 
 aha_level
@@ -526,9 +547,7 @@ aha_level
 
 
 .. treeview::
-     - :dir:`folder` **aha_level** (`foo`, ---)
-         - :dir:`file` **level** (`num`, ---)
-         - :dir:`file` **level_percentage** (`num`, ---)
+     - :dir:`file` **aha_level** (`foo`, ---)
 
 
 aha_on_off
@@ -536,8 +555,7 @@ aha_on_off
 
 
 .. treeview::
-     - :dir:`folder` **aha_on_off** (`foo`, ---)
-         - :dir:`file` **on_off** (`bool`, ---)
+     - :dir:`file` **aha_on_off** (`foo`, ---)
 
 
 aha_powermeter
@@ -545,10 +563,7 @@ aha_powermeter
 
 
 .. treeview::
-     - :dir:`folder` **aha_powermeter** (`foo`, ---)
-         - :dir:`file` **power** (`num`, ---)
-         - :dir:`file` **energy** (`num`, ---)
-         - :dir:`file` **voltage** (`num`, ---)
+     - :dir:`file` **aha_powermeter** (`foo`, ---)
 
 
 aha_switch
@@ -556,10 +571,7 @@ aha_switch
 
 
 .. treeview::
-     - :dir:`folder` **aha_switch** (`foo`, ---)
-         - :dir:`file` **switch_state** (`bool`, ---)
-         - :dir:`file` **switch_mode** (`str`, ---)
-         - :dir:`file` **switch_toggle** (`bool`, ---)
+     - :dir:`file` **aha_switch** (`foo`, ---)
 
 
 aha_temperature_sensor
@@ -567,9 +579,7 @@ aha_temperature_sensor
 
 
 .. treeview::
-     - :dir:`folder` **aha_temperature_sensor** (`foo`, ---)
-         - :dir:`file` **current_temperature** (`num`, ---)
-         - :dir:`file` **temperature_offset** (`num`, ---)
+     - :dir:`file` **aha_temperature_sensor** (`foo`, ---)
 
 
 aha_thermostat
@@ -577,21 +587,7 @@ aha_thermostat
 
 
 .. treeview::
-     - :dir:`folder` **aha_thermostat** (`foo`, ---)
-         - :dir:`file` **target_temperature** (`num`, ---)
-         - :dir:`file` **comfort_temperature** (`num`, ---)
-         - :dir:`file` **eco_temperature** (`num`, ---)
-         - :dir:`file` **battery_low** (`bool`, ---)
-         - :dir:`file` **battery_level** (`num`, ---)
-         - :dir:`file` **window_open** (`bool`, ---)
-         - :dir:`file` **windowopenactiveendtime** (`num`, ---)
-         - :dir:`file` **summer_active** (`bool`, ---)
-         - :dir:`file` **holiday_active** (`bool`, ---)
-         - :dir:`file` **errorcode** (`num`, ---)
-         - :dir:`file` **hkr_boost** (`bool`, ---)
-         - :dir:`file` **boostactiveendtime** (`num`, ---)
-         - :dir:`file` **lock** (`bool`, ---)
-         - :dir:`file` **device_lock** (`bool`, ---)
+     - :dir:`file` **aha_thermostat** (`foo`, ---)
 
 
 deflection
@@ -658,6 +654,149 @@ monitor
          - :dir:`folder` **newest** (`foo`, ---)
              - :dir:`file` **direction** (`str`, ---)
              - :dir:`file` **event** (`str`, ---)
+
+
+smarthome_alert
+===============
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_alert** (`foo`, ---)
+         - :dir:`file` **state** (`bool`, ---)
+
+
+smarthome_blind
+===============
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_blind** (`foo`, ---)
+         - :dir:`file` **blind_mode** (`str`, ---)
+         - :dir:`file` **endpositionsset** (`bool`, ---)
+
+
+smarthome_button
+================
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_button** (`foo`, ---)
+         - :dir:`file` **battery_low** (`bool`, ---)
+         - :dir:`file` **battery_level** (`num`, ---)
+
+
+smarthome_color
+===============
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_color** (`foo`, ---)
+         - :dir:`file` **color_mode** (`num`, ---)
+         - :dir:`file` **supported_color_mode** (`num`, ---)
+         - :dir:`file` **fullcolorsupport** (`bool`, ---)
+         - :dir:`file` **mapped** (`bool`, ---)
+         - :dir:`file` **hue** (`num`, ---)
+         - :dir:`file` **saturation** (`num`, ---)
+         - :dir:`file` **unmapped_hue** (`num`, ---)
+         - :dir:`file` **unmapped_saturation** (`num`, ---)
+         - :dir:`file` **colortemperature** (`num`, ---)
+
+
+smarthome_general
+=================
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_general** (`foo`, ---)
+         - :dir:`file` **name** (`str`, ---)
+         - :dir:`file` **identifier** (`str`, ---)
+         - :dir:`file` **productname** (`str`, ---)
+         - :dir:`file` **manufacturer** (`str`, ---)
+         - :dir:`file` **firmware_version** (`str`, ---)
+         - :dir:`file` **present** (`bool`, ---)
+         - :dir:`file` **functions** (`list`, ---)
+
+
+smarthome_humidity_sensor
+=========================
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_humidity_sensor** (`foo`, ---)
+         - :dir:`file` **humidity** (`num`, ---)
+
+
+smarthome_level
+===============
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_level** (`foo`, ---)
+         - :dir:`file` **level** (`num`, ---)
+         - :dir:`file` **level_percentage** (`num`, ---)
+
+
+smarthome_on_off
+================
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_on_off** (`foo`, ---)
+         - :dir:`file` **on_off** (`bool`, ---)
+
+
+smarthome_powermeter
+====================
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_powermeter** (`foo`, ---)
+         - :dir:`file` **power** (`num`, ---)
+         - :dir:`file` **energy** (`num`, ---)
+         - :dir:`file` **voltage** (`num`, ---)
+
+
+smarthome_switch
+================
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_switch** (`foo`, ---)
+         - :dir:`file` **switch_state** (`bool`, ---)
+         - :dir:`file` **switch_mode** (`str`, ---)
+         - :dir:`file` **switch_toggle** (`bool`, ---)
+
+
+smarthome_temperature_sensor
+============================
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_temperature_sensor** (`foo`, ---)
+         - :dir:`file` **current_temperature** (`num`, ---)
+         - :dir:`file` **temperature_offset** (`num`, ---)
+
+
+smarthome_thermostat
+====================
+
+
+.. treeview::
+     - :dir:`folder` **smarthome_thermostat** (`foo`, ---)
+         - :dir:`file` **target_temperature** (`num`, ---)
+         - :dir:`file` **comfort_temperature** (`num`, ---)
+         - :dir:`file` **eco_temperature** (`num`, ---)
+         - :dir:`file` **battery_low** (`bool`, ---)
+         - :dir:`file` **battery_level** (`num`, ---)
+         - :dir:`file` **window_open** (`bool`, ---)
+         - :dir:`file` **windowopenactiveendtime** (`num`, ---)
+         - :dir:`file` **summer_active** (`bool`, ---)
+         - :dir:`file` **holiday_active** (`bool`, ---)
+         - :dir:`file` **errorcode** (`num`, ---)
+         - :dir:`file` **hkr_boost** (`bool`, ---)
+         - :dir:`file` **boostactiveendtime** (`num`, ---)
+         - :dir:`file` **lock** (`bool`, ---)
+         - :dir:`file` **device_lock** (`bool`, ---)
 
 
 tam
@@ -813,7 +952,7 @@ get_deflections()
 
 Liefert die Details aller Rufumleitungen zurück.
 
- - Ergebnistyp der Funktion: **bool**
+ - Ergebnistyp der Funktion: **dict**
 
 
 get_device_log_from_lua()
