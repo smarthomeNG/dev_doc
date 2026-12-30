@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.model.smartplugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit f99308a) Dokumentation</title>
+  <title>lib.model.smartplugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 2a91796) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=53f3ae0f"></script>
+      <script src="../../../_static/documentation_options.js?v=c8f6de9e"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/translations.js?v=9bf55d28"></script>
@@ -8274,7 +8274,10 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_sibling_confignames</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the plugin.yaml section names of the other loaded instances of this plugin</span>
+<span class="sd">        Return the plugin.yaml section names of the other instances of this plugin</span>
+
+<span class="sd">        Sections that are not loaded (e.g. ``plugin_enabled: false``) are included, so that the items of a disabled</span>
+<span class="sd">        instance are not taken over by the default instance.</span>
 
 <span class="sd">        :return: section names, empty if the plugin registry is not available</span>
 <span class="sd">        """</span>
@@ -8283,11 +8286,12 @@
         <span class="n">plugins</span> <span class="o">=</span> <span class="n">Plugins</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">plugins</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
-        <span class="k">return</span> <span class="p">{</span>
+        <span class="n">loaded</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">plugin</span><span class="o">.</span><span class="n">get_configname</span><span class="p">()</span>
             <span class="k">for</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="n">plugins</span><span class="o">.</span><span class="n">return_plugins</span><span class="p">()</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">plugin</span><span class="p">,</span> <span class="n">SmartPlugin</span><span class="p">)</span> <span class="ow">and</span> <span class="n">plugin</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">self</span> <span class="ow">and</span> <span class="n">plugin</span><span class="o">.</span><span class="n">get_shortname</span><span class="p">()</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_shortname</span><span class="p">()</span>
         <span class="p">}</span>
+        <span class="k">return</span> <span class="n">loaded</span> <span class="o">|</span> <span class="n">plugins</span><span class="o">.</span><span class="n">get_sibling_section_names</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_configname</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">__item_instances</span><span class="p">(</span><span class="n">conf</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
@@ -8348,7 +8352,7 @@
 <span class="sd">        The attribute is found under one of the following keys, the first one that exists in *conf* wins:</span>
 
 <span class="sd">        1. ``attr@&lt;instance&gt;`` (``attr`` for the default instance), unless the item's ``instance`` names the</span>
-<span class="sd">           ``plugin.yaml`` section of another instance of this plugin</span>
+<span class="sd">           ``plugin.yaml`` section of another instance of this plugin, loaded or not</span>
 <span class="sd">        2. ``attr@&lt;section&gt;``, with the name of the ``plugin.yaml`` section of this plugin instance (see</span>
 <span class="sd">           :meth:`get_configname`); this also matches if the plugin is the default instance</span>
 <span class="sd">        3. ``attr@*``</span>
