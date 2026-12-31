@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>modules.admin.api_plugins &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 31. Dezember 2026, commit 963992d) Dokumentation</title>
+  <title>modules.admin.api_plugins &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 31. Dezember 2026, commit 0abc8d3) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=f2e613b4"></script>
+      <script src="../../../_static/documentation_options.js?v=e8a7493b"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/translations.js?v=9bf55d28"></script>
@@ -612,7 +612,10 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html">githubplugin</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#originale-ersetzen-pull-requests-testen">Originale ersetzen (Pull Requests testen)</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#anforderungen">Anforderungen</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#notwendige-software">Notwendige Software</a></li>
 </ul>
@@ -3375,7 +3378,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../plugins/garminconnect/user_doc.html#webinterface">Webinterface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../plugins/garminconnect/user_doc.html#plugin-funktionen">Plugin-Funktionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html">githubplugin</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#originale-ersetzen-pull-requests-testen">Originale ersetzen (Pull Requests testen)</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#anforderungen">Anforderungen</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="../../../plugins/githubplugin/user_doc.html#notwendige-software">Notwendige Software</a></li>
 </ul>
@@ -7126,7 +7132,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">collections</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
@@ -7171,8 +7176,43 @@
             <span class="vm">__name__</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="s1">'.'</span> <span class="o">+</span> <span class="vm">__name__</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="s1">'.'</span> <span class="o">+</span> <span class="vm">__name__</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)[</span><span class="mi">2</span><span class="p">][</span><span class="mi">4</span><span class="p">:]</span>
         <span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">return</span>
+        <span class="c1"># per plugin directory: stamp of its plugin.yaml and the data read from it, None if it is not usable</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_file_stamp</span><span class="p">(</span><span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Returns a value that changes when the file is edited or replaced, None if there is no such file."""</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">stat</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">st_dev</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_ino</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_read_plugin_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Returns the data of one plugin from its plugin.yaml</span>
+
+<span class="sd">        :param name: name of the plugin directory</span>
+<span class="sd">        :param filename: full path of the plugin.yaml</span>
+<span class="sd">        :return: data for the client, None if the file is not usable</span>
+<span class="sd">        """</span>
+        <span class="n">plg_yaml</span> <span class="o">=</span> <span class="n">shyaml</span><span class="o">.</span><span class="n">yaml_load</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">plg_yaml</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PluginsInstalledController.read(): Plugin '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">': plugin.yaml cannot be read"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">plg_data</span> <span class="o">=</span> <span class="n">plg_yaml</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'plugin'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">plg_data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- plugin.yaml has no section 'plugin': </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">'type'</span><span class="p">:</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'type'</span><span class="p">,</span> <span class="s1">''</span><span class="p">),</span>
+            <span class="s1">'description'</span><span class="p">:</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'description'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'de'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'en'</span><span class="p">:</span> <span class="s1">''</span><span class="p">}),</span>
+            <span class="s1">'version'</span><span class="p">:</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'version'</span><span class="p">,</span> <span class="s1">''</span><span class="p">),</span>
+            <span class="s1">'state'</span><span class="p">:</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'state'</span><span class="p">,</span> <span class="s1">''</span><span class="p">),</span>
+            <span class="s1">'documentation'</span><span class="p">:</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'documentation'</span><span class="p">,</span> <span class="s1">''</span><span class="p">),</span>
+            <span class="s1">'multi_instance'</span><span class="p">:</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'multi_instance'</span><span class="p">,</span> <span class="s1">''</span><span class="p">),</span>
+            <span class="s1">'configuration_needed'</span><span class="p">:</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'configuration_needed'</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+        <span class="p">}</span>
 
     <span class="c1"># ======================================================================</span>
     <span class="c1">#  GET /api/plugins/installed</span>
@@ -7182,58 +7222,31 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        return an object with data about all installed plugins</span>
+
+<span class="sd">        Only files that are new or changed since the last request are parsed.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'PluginsInstalledController(): index'</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="o">.</span><span class="n">shng_status</span><span class="p">[</span><span class="s1">'code'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">20</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">'PluginsInstalledController.read(): SmartHomeNG has not yet finished initialization'</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({})</span>
 
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span> <span class="o">==</span> <span class="p">{}:</span>
-            <span class="n">plugins_list</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plugins_dir</span><span class="p">))</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                <span class="s2">"PluginsInstalledController.read(): plugin_list (sollte sortiert sein) = '</span><span class="si">{}</span><span class="s2">'"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">plugins_list</span><span class="p">)</span>
-            <span class="p">)</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_data</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plugins_dir</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'.'</span><span class="p">,</span> <span class="s1">'_'</span><span class="p">]:</span>
+                <span class="k">continue</span>
+            <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plugins_dir</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="s1">'plugin.yaml'</span><span class="p">)</span>
+            <span class="n">stamp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_stamp</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">stamp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'- no plugin.yaml: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">known</span> <span class="ow">and</span> <span class="n">known</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">stamp</span><span class="p">:</span>
+                <span class="n">current</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">known</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">current</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">stamp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_plugin_data</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">filename</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_data</span> <span class="o">=</span> <span class="n">current</span>
 
-            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'- plugins_list_sorted = </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">plugins_list</span><span class="p">))</span>
-            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">plugins_list</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'.'</span><span class="p">,</span> <span class="s1">'_'</span><span class="p">]:</span>
-                    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plugins_dir</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="s1">'plugin.yaml'</span><span class="p">)):</span>
-                        <span class="n">plg_yaml</span> <span class="o">=</span> <span class="n">shyaml</span><span class="o">.</span><span class="n">yaml_load</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plugins_dir</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="s1">'plugin.yaml'</span><span class="p">)))</span>
-                        <span class="k">if</span> <span class="n">plg_yaml</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                                <span class="s2">"PluginsInstalledController.read(): Plugin '</span><span class="si">{}</span><span class="s2">': plugin.yaml cannot be read"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
-                            <span class="p">)</span>
-                        <span class="k">else</span><span class="p">:</span>
-                            <span class="n">plg_data</span> <span class="o">=</span> <span class="n">plg_yaml</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'plugin'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-                            <span class="k">if</span> <span class="n">plg_data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"- plugin.yaml has no section 'plugin': </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">p</span><span class="p">))</span>
-                            <span class="k">else</span><span class="p">:</span>
-                                <span class="c1"># self.plugin_data[p] = {}</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">OrderedDict</span><span class="p">()</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="s1">'type'</span><span class="p">]</span> <span class="o">=</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'type'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
-                                <span class="n">description</span> <span class="o">=</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'description'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'de'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'en'</span><span class="p">:</span> <span class="s1">''</span><span class="p">})</span>
-
-                                <span class="c1"># self.plugin_data[p]['description'] = description.get(default_language, '')</span>
-                                <span class="c1"># if self.plugin_data[p]['description'] == '':</span>
-                                <span class="c1">#     self.plugin_data[p]['description'] = description[self.fallback_language_order[0]]</span>
-                                <span class="c1"># if self.plugin_data[p]['description'] == '':</span>
-                                <span class="c1">#     self.plugin_data[p]['description'] = description[self.fallback_language_order[1]]</span>
-
-                                <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="s1">'description'</span><span class="p">]</span> <span class="o">=</span> <span class="n">description</span>
-
-                                <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="s1">'version'</span><span class="p">]</span> <span class="o">=</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'version'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="s1">'state'</span><span class="p">]</span> <span class="o">=</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'state'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="s1">'documentation'</span><span class="p">]</span> <span class="o">=</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'documentation'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="s1">'multi_instance'</span><span class="p">]</span> <span class="o">=</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'multi_instance'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
-                                <span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="s1">'configuration_needed'</span><span class="p">]</span> <span class="o">=</span> <span class="n">plg_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'configuration_needed'</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'- no plugin.yaml: </span><span class="si">{}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">p</span><span class="p">))</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="s2">"PluginsInstalledController.read(): Plugin Liste (sollte sortiert sein), json.dumps(self.plugin_data) = '</span><span class="si">{}</span><span class="s2">'"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-                <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">)</span>
-            <span class="p">)</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plugin_data</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">data</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span> <span class="ow">in</span> <span class="n">current</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">},</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 
 
     <span class="n">read</span><span class="o">.</span><span class="n">expose_resource</span> <span class="o">=</span> <span class="kc">True</span>
@@ -7344,6 +7357,8 @@
                 <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
                     <span class="n">_conf</span><span class="p">[</span><span class="n">confplg</span><span class="p">][</span><span class="s1">'_running'</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
                 <span class="k">try</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">plginstance</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">_changed_on_disk</span><span class="p">():</span>
+                        <span class="n">_conf</span><span class="p">[</span><span class="n">confplg</span><span class="p">][</span><span class="s1">'_reload_pending'</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
                     <span class="n">plginstance</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get_string</span><span class="p">(</span><span class="s1">'type'</span><span class="p">)</span>
                     <span class="n">_conf</span><span class="p">[</span><span class="n">confplg</span><span class="p">][</span><span class="s1">'_meta'</span><span class="p">]</span> <span class="o">=</span> <span class="n">plginstance</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">meta</span>
                     <span class="n">_conf</span><span class="p">[</span><span class="n">confplg</span><span class="p">][</span><span class="s1">'_description'</span><span class="p">]</span> <span class="o">=</span> <span class="n">plginstance</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">meta</span><span class="p">[</span><span class="s1">'plugin'</span><span class="p">][</span><span class="s1">'description'</span><span class="p">]</span>
@@ -7367,7 +7382,7 @@
     <span class="n">read</span><span class="o">.</span><span class="n">authentication_needed</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">read</span><span class="o">.</span><span class="n">api_doc</span> <span class="o">=</span> <span class="p">[</span>
         <span class="n">ApiDoc</span><span class="p">(</span>
-            <span class="n">summary</span><span class="o">=</span><span class="s1">'Configuration of all currently configured plugins; `_reload_pending` marks plugins whose files a pull updated'</span><span class="p">,</span>
+            <span class="n">summary</span><span class="o">=</span><span class="s1">'Configuration of all currently configured plugins; `_reload_pending` marks loaded plugins whose files a pull updated or whose plugin.yaml changed on disk'</span><span class="p">,</span>
             <span class="n">method</span><span class="o">=</span><span class="s1">'get'</span><span class="p">,</span>
             <span class="n">path</span><span class="o">=</span><span class="s1">'/plugins/config/'</span><span class="p">,</span>
             <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s1">'plugins'</span><span class="p">],</span>

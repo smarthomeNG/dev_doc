@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.plugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 31. Dezember 2026, commit 963992d) Dokumentation</title>
+  <title>lib.plugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 31. Dezember 2026, commit 0abc8d3) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=f2e613b4"></script>
+      <script src="../../_static/documentation_options.js?v=e8a7493b"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -612,7 +612,10 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html">githubplugin</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#originale-ersetzen-pull-requests-testen">Originale ersetzen (Pull Requests testen)</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#anforderungen">Anforderungen</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#notwendige-software">Notwendige Software</a></li>
 </ul>
@@ -3375,7 +3378,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#webinterface">Webinterface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#plugin-funktionen">Plugin-Funktionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html">githubplugin</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#originale-ersetzen-pull-requests-testen">Originale ersetzen (Pull Requests testen)</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#anforderungen">Anforderungen</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#notwendige-software">Notwendige Software</a></li>
 </ul>
@@ -7148,10 +7154,8 @@
 
 <span class="sd">"""</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">gc</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">ctypes</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">graphlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
@@ -7163,7 +7167,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModuleType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_module</span><span class="p">,</span> <span class="n">reload</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_module</span><span class="p">,</span> <span class="n">invalidate_caches</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_spec</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lib.config</span>
@@ -8139,7 +8143,7 @@
             <span class="n">unloaded</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Reloading plugin </span><span class="si">{</span><span class="n">configname</span><span class="si">}</span><span class="s1">, step 3: reload plugin code'</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reload_module_tree</span><span class="p">(</span><span class="n">classpath</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reimport_modules</span><span class="p">(</span><span class="n">classpath</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">):</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Reloading plugin </span><span class="si">{</span><span class="n">configname</span><span class="si">}</span><span class="s1">: error reloading plugin code'</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">False</span>
 
@@ -8175,139 +8179,41 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">start_plugin</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">success</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_reload_module_tree</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">classpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_forget_modules</span><span class="p">(</span><span class="n">classpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Reloads a plugin's own top-level module and every submodule of its</span>
-<span class="sd">        package already present in sys.modules (e.g. a webif submodule) -</span>
-<span class="sd">        not just the top-level module. reload() only re-executes the module</span>
-<span class="sd">        it's called on; a `from .webif import WebInterface` line inside a</span>
-<span class="sd">        reloaded top-level module just rebinds to whatever's already cached</span>
-<span class="sd">        in sys.modules for the submodule, so without this, edits to</span>
-<span class="sd">        locally-imported submodules never take effect.</span>
+<span class="sd">        Removes a plugin's package, all its submodules and mymodule from sys.modules, so they are imported anew.</span>
 
-<span class="sd">        reload() itself doesn't cascade to what a module imports, so the</span>
-<span class="sd">        reload order matters too: if module A imports a name from sibling</span>
-<span class="sd">        module B, A must be reloaded *after* B, or A's `from .b import x`</span>
-<span class="sd">        line rebinds to whatever's still cached for B at that moment. The</span>
-<span class="sd">        order is derived from each candidate's own import statements</span>
-<span class="sd">        (static-parsed, not guessed from nesting depth), topologically</span>
-<span class="sd">        sorted so dependencies always reload before their dependents.</span>
+<span class="sd">        :param classpath: the plugin's package path (e.g. 'plugins.hue2')</span>
+<span class="sd">        :param mymodule: the module the plugin's class is defined in, may be outside of classpath</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="n">classpath</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">)</span> <span class="ow">or</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">classpath</span> <span class="o">+</span> <span class="s1">'.'</span><span class="p">):</span>
+                <span class="k">del</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_reimport_modules</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">classpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Imports a plugin's code from disk again, including all submodules of its package.</span>
+
+<span class="sd">        The modules are imported anew instead of being passed to importlib.reload(): that works for any order and</span>
+<span class="sd">        for circular imports, and submodules that no longer exist are gone. No instance of the plugin may be loaded.</span>
+
+<span class="sd">        If the import fails, nothing of the plugin stays imported: a later load_plugin() uses the code on disk then.</span>
 
 <span class="sd">        :param classpath: the plugin's package path (e.g. 'plugins.hue2')</span>
 <span class="sd">        :param mymodule: the module the plugin's class is actually defined</span>
 <span class="sd">            in - usually the same as classpath, but may be a submodule of it</span>
-<span class="sd">        :return: True if every module reloaded successfully</span>
+<span class="sd">        :return: True if the plugin's code was imported</span>
 <span class="sd">        """</span>
-        <span class="n">prefix</span> <span class="o">=</span> <span class="n">classpath</span> <span class="o">+</span> <span class="s1">'.'</span>
-        <span class="n">candidates</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="n">classpath</span> <span class="ow">or</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">)}</span>
-        <span class="n">candidates</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">mymodule</span><span class="p">)</span>  <span class="c1"># may be defined outside classpath's own package tree</span>
-
-        <span class="n">order</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reload_order</span><span class="p">(</span><span class="n">candidates</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">)</span>
-
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
-            <span class="n">module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">module</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">continue</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">reload</span><span class="p">(</span><span class="n">module</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'_reload_module_tree: error reloading </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-                <span class="k">return</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_forget_modules</span><span class="p">(</span><span class="n">classpath</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">)</span>
+        <span class="n">invalidate_caches</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">import_module</span><span class="p">(</span><span class="n">mymodule</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'_reimport_modules: error importing </span><span class="si">{</span><span class="n">mymodule</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_forget_modules</span><span class="p">(</span><span class="n">classpath</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
         <span class="k">return</span> <span class="kc">True</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_reload_order</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="nb">set</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Determines a reload order for `candidates` (a set of sys.modules</span>
-<span class="sd">        keys) in which each module's own dependencies - on other members of</span>
-<span class="sd">        `candidates` - are reloaded before it, derived from parsing each</span>
-<span class="sd">        module's actual import statements. mymodule is always placed last,</span>
-<span class="sd">        since load_plugin() re-fetches the plugin's class from it</span>
-<span class="sd">        immediately after reloading finishes.</span>
-
-<span class="sd">        Falls back to [mymodule] only (i.e. the old, pre-submodule-aware</span>
-<span class="sd">        behavior) if the imports form a cycle - reload() has no sane</span>
-<span class="sd">        semantics for a true import cycle, so this is a defined, safe</span>
-<span class="sd">        degradation rather than an unhandled exception out of reload_plugin().</span>
-
-<span class="sd">        :param candidates: module names (sys.modules keys) to consider</span>
-<span class="sd">        :param mymodule: the module to always reload last</span>
-<span class="sd">        :return: module names in dependency order</span>
-<span class="sd">        """</span>
-        <span class="n">graph</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_module_local_dependencies</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">candidates</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">}</span>
-
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">order</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">graphlib</span><span class="o">.</span><span class="n">TopologicalSorter</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span><span class="o">.</span><span class="n">static_order</span><span class="p">())</span>
-        <span class="k">except</span> <span class="n">graphlib</span><span class="o">.</span><span class="n">CycleError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"_reload_module_tree: circular import detected among </span><span class="si">{</span><span class="n">mymodule</span><span class="si">}</span><span class="s2">'s submodules (</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">), "</span>
-                <span class="sa">f</span><span class="s1">'falling back to reloading </span><span class="si">{</span><span class="n">mymodule</span><span class="si">}</span><span class="s1"> only'</span>
-            <span class="p">)</span>
-            <span class="k">return</span> <span class="p">[</span><span class="n">mymodule</span><span class="p">]</span>
-
-        <span class="k">if</span> <span class="n">mymodule</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
-            <span class="n">order</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">mymodule</span><span class="p">)</span>
-        <span class="n">order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mymodule</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">order</span>
-
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_runtime_nodes</span><span class="p">(</span><span class="n">tree</span><span class="p">:</span> <span class="n">ast</span><span class="o">.</span><span class="n">AST</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Yields the nodes of `tree` like ast.walk(), without the bodies of</span>
-<span class="sd">        `if TYPE_CHECKING:` / `if typing.TYPE_CHECKING:` blocks (their else</span>
-<span class="sd">        branches run and are kept).</span>
-<span class="sd">        """</span>
-        <span class="n">pending</span> <span class="o">=</span> <span class="p">[</span><span class="n">tree</span><span class="p">]</span>
-        <span class="k">while</span> <span class="n">pending</span><span class="p">:</span>
-            <span class="n">node</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
-            <span class="k">yield</span> <span class="n">node</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">If</span><span class="p">):</span>
-                <span class="n">test</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">test</span>
-                <span class="n">name</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">id</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Name</span><span class="p">)</span> <span class="k">else</span> <span class="n">test</span><span class="o">.</span><span class="n">attr</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Attribute</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
-                <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s1">'TYPE_CHECKING'</span><span class="p">:</span>
-                    <span class="n">pending</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">orelse</span><span class="p">)</span>
-                    <span class="k">continue</span>
-            <span class="n">pending</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">iter_child_nodes</span><span class="p">(</span><span class="n">node</span><span class="p">))</span>
-
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_module_local_dependencies</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="nb">set</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Statically parses module `name`'s own import statements and returns</span>
-<span class="sd">        which members of `candidates` it imports from (directly or as a</span>
-<span class="sd">        submodule) - i.e. which of them must be reloaded before it.</span>
-
-<span class="sd">        Imports below `if TYPE_CHECKING:` never run and are no dependencies.</span>
-<span class="sd">        """</span>
-        <span class="n">module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">module</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">tree</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getsource</span><span class="p">(</span><span class="n">module</span><span class="p">))</span>
-        <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">SyntaxError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
-            <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
-
-        <span class="n">package</span> <span class="o">=</span> <span class="n">module</span><span class="o">.</span><span class="n">__package__</span> <span class="ow">or</span> <span class="s1">''</span>
-        <span class="n">dependencies</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">Plugins</span><span class="o">.</span><span class="n">_runtime_nodes</span><span class="p">(</span><span class="n">tree</span><span class="p">):</span>
-            <span class="n">targets</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">ImportFrom</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">level</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="n">bits</span> <span class="o">=</span> <span class="n">package</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s1">'.'</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">level</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-                    <span class="n">base</span> <span class="o">=</span> <span class="n">bits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">bits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">else</span> <span class="kc">None</span>
-                    <span class="k">if</span> <span class="n">base</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                        <span class="k">continue</span>
-                    <span class="n">base_target</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s1">.</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">module</span><span class="si">}</span><span class="s1">'</span> <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">module</span> <span class="k">else</span> <span class="n">base</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="ow">not</span> <span class="n">node</span><span class="o">.</span><span class="n">module</span><span class="p">:</span>
-                        <span class="k">continue</span>
-                    <span class="n">base_target</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">module</span>
-                <span class="n">targets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">base_target</span><span class="p">)</span>
-                <span class="c1"># `from .pkg import sub` - sub may itself be a submodule</span>
-                <span class="n">targets</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">base_target</span><span class="si">}</span><span class="s1">.</span><span class="si">{</span><span class="n">alias</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span> <span class="k">for</span> <span class="n">alias</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
-            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Import</span><span class="p">):</span>
-                <span class="n">targets</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">alias</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">alias</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
-
-            <span class="n">dependencies</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">target</span> <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">targets</span> <span class="k">if</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">candidates</span> <span class="ow">and</span> <span class="n">target</span> <span class="o">!=</span> <span class="n">name</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">dependencies</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_all_threads</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="s1">'PluginWrapper'</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>

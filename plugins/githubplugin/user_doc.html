@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>githubplugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 31. Dezember 2026, commit 963992d) Dokumentation</title>
+  <title>githubplugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 31. Dezember 2026, commit 0abc8d3) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=f2e613b4"></script>
+      <script src="../../_static/documentation_options.js?v=e8a7493b"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -615,7 +615,10 @@
 </ul>
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">githubplugin</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#beschreibung">Beschreibung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#beschreibung">Beschreibung</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#originale-ersetzen-pull-requests-testen">Originale ersetzen (Pull Requests testen)</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="#anforderungen">Anforderungen</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#notwendige-software">Notwendige Software</a></li>
 </ul>
@@ -3378,7 +3381,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../garminconnect/user_doc.html#webinterface">Webinterface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../garminconnect/user_doc.html#plugin-funktionen">Plugin-Funktionen</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">githubplugin</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#beschreibung">Beschreibung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#beschreibung">Beschreibung</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#originale-ersetzen-pull-requests-testen">Originale ersetzen (Pull Requests testen)</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="#anforderungen">Anforderungen</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#notwendige-software">Notwendige Software</a></li>
 </ul>
@@ -7112,7 +7118,10 @@
 <p>Wenn man das Plugin eines anderen Autors ausprobieren oder testen möchte, muss es aus einem fremden Repository von GitHub in die eigene Installation eingebunden werden.</p>
 <p>Dieses Plugin ermöglicht es komfortabel, fremde Plugins von GitHub zu installieren und wieder zu deinstallieren.</p>
 <p>Die Bedienung des Plugins und die Übersicht über installierte Plugins erfolgt über das Web-Interface, das über die Admin-UI von SmartHomeNG zugänglich ist.</p>
-<p>Dort können Plugins angezeigt, installiert und entfernt  sowie durch einen pull aktualisiert werden. Das Aktualisieren oder Löschen von installierten Plugins ist nur möglich, wenn deren git-Verzeichnisse keine veränderten, gelöschten oder hinzugefügten Dateien enthalten und alle neuen mögliche Commits zu GitHub hochgeladen wurden (push).</p>
+<p>Dort können Plugins angezeigt, installiert und entfernt  sowie durch einen pull aktualisiert werden. Das Aktualisieren von installierten Plugins ist nur möglich, wenn deren git-Verzeichnisse keine veränderten, gelöschten oder hinzugefügten Dateien enthalten und alle neuen Commits zu GitHub hochgeladen wurden (push).</p>
+<p>Beim Installieren wird das Plugin automatisch ausgewählt, wenn im gewählten PR oder Branch genau ein Plugin geändert wurde. Sind es mehrere, stehen sie mit dem Zusatz „(geändert)“ am Anfang der Liste. Sind die Änderungen nicht bekannt, wird das Plugin ausgewählt, das so heißt wie der Branch.</p>
+<p>Das Entfernen ist auch ohne Verbindung zu GitHub möglich oder wenn der Branch dort schon gelöscht ist. Dabei wird auch der Worktree gelöscht, sofern ihn kein anderes Plugin nutzt.</p>
+<p>Lokale Änderungen und eigene Commits im Worktree werden nie überschrieben oder gelöscht: solange sie vorhanden sind, lehnt das Plugin das Entfernen, das Ersetzen und eine erneute Installation desselben Branches ab. Sie müssen vorher mit git zu GitHub hochgeladen (push) oder verworfen werden. Wer sie nicht mehr braucht, kann auch das in der Meldung genannte Verzeichnis löschen. Installiert wird immer der aktuelle Stand von GitHub.</p>
 <p>Das Plugin legt im Verzeichnis <cite>plugins</cite> das Unterverzeichnis <cite>priv_repos</cite> an, in dem die heruntergeladenen Daten abgelegt werden. Für jedes Plugin werden die folgenden Dateien bzw. Verzeichnisse benötigt:</p>
 <ul class="simple">
 <li><p>ein Repository („git clone“) in <cite>plugins/priv_repos/&lt;Autor&gt;/</cite>; dieser Ordner kann durch mehrere Plugins genutzt werden,</p></li>
@@ -7121,6 +7130,25 @@
 </ul>
 <p>Dabei ist Name ein Bezeichner, der vom Nutzer selbst festgelegt werden kann. Dieser wird dann in der Form <cite>priv_&lt;Name&gt;</cite> auch in der <cite>etc/plugin.yaml</cite> als Bezeichner für das Plugin verwendet.</p>
 <p>Im Status-Bereich zeigt das Web-If an, wieviele Zugriffe in der aktuellen Konfiguration pro Stunde möglich und wieviele noch verfügbar sind. Wenn die Zugriffe verbraucht sind, wird die Zeit bis zum nächsten Rücksetzzeitpunkt angezeigt und alle 10 Sekunden aktualisiert.</p>
+<section id="originale-ersetzen-pull-requests-testen">
+<h3>Originale ersetzen (Pull Requests testen)<a class="headerlink" href="#originale-ersetzen-pull-requests-testen" title="Link to this heading"></a></h3>
+<p>Mit dem Parameter <cite>allow_replace: true</cite> kann ein Plugin unter seinem richtigen Namen <strong>anstelle des Originals</strong> installiert werden, z.B. um einen Pull Request ohne Änderung der <cite>etc/plugin.yaml</cite> zu testen. Dazu wird im Installationsdialog „Original-Plugin ersetzen“ ausgewählt.</p>
+<ul class="simple">
+<li><p>Das Original wird mit allen lokalen Änderungen nach <cite>plugins/priv_repos/_originals/&lt;Plugin&gt;/</cite> verschoben, an seine Stelle tritt der Symlink.</p></li>
+<li><p>Beim Entfernen über das Web-Interface wird das Original wieder eingesetzt. Das funktioniert auch, wenn <cite>allow_replace</cite> inzwischen wieder ausgeschaltet ist.</p></li>
+<li><p>Wird für dasselbe Plugin ein weiterer Pull Request installiert, ersetzt er den vorherigen; das Original bleibt erhalten.</p></li>
+</ul>
+<p>Damit der andere Code verwendet wird, muss das Plugin nach dem Installieren und nach dem Entfernen in der Admin-UI neu geladen werden. Bis SmartHomeNG 2.0 muss stattdessen SmartHomeNG neu gestartet werden; das ist auch nötig, wenn sich die Item-Attribute oder Item-Structs des Plugins unterscheiden.</p>
+<div class="admonition important">
+<p class="admonition-title">Wichtig</p>
+<p>Wieder eingesetzt wird nur der Code. Daten, die das getestete Plugin geändert hat, z.B. in einer Datenbank, werden nicht zurückgesetzt.</p>
+</div>
+<p>Solange ein Original ersetzt ist, zeigt git im Verzeichnis <cite>plugins</cite> Änderungen an. Ein <cite>git pull</cite> wird abgelehnt, wenn er das ersetzte Plugin betrifft; nach dem Entfernen ist er wieder möglich. <cite>git restore</cite> oder <cite>git reset –hard</cite> legen das Original zusätzlich zum aufbewahrten wieder an. Das Plugin meldet das beim Start im Log und ändert dann nichts, eines der beiden Verzeichnisse muss von Hand entfernt werden.</p>
+<p>Ersetzt das githubplugin sich selbst und startet die neue Version nicht, muss das Original im SmartHomeNG-Verzeichnis von Hand wieder eingesetzt werden:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rm<span class="w"> </span>plugins/githubplugin<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mv<span class="w"> </span>plugins/priv_repos/_originals/githubplugin<span class="w"> </span>plugins/githubplugin
+</pre></div>
+</div>
+</section>
 </section>
 <section id="anforderungen">
 <h2>Anforderungen<a class="headerlink" href="#anforderungen" title="Link to this heading"></a></h2>
@@ -7132,6 +7160,12 @@
 <section id="konfiguration">
 <h2>Konfiguration<a class="headerlink" href="#konfiguration" title="Link to this heading"></a></h2>
 <p>Das Plugin benötigt keine Konfiguration.</p>
+<p>Um Original-Plugins ersetzen zu können, muss das eingeschaltet werden:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">githubplugin</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">plugin_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">githubplugin</span>
+<span class="w">    </span><span class="nt">allow_replace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</pre></div>
+</div>
 <p>Ohne weiteres Zutun sind 60 Zugriffe pro Stunde möglich. Für normale Nutzer, die gelegentlich neue Plugins zum Testen oder Ausprobieren installieren, reicht das völlig aus. Wenn mehr Zugriffe benötigt werden, kann auf der Seite <cite>GitHub App-Tokens &lt;https://github.com/settings/tokens&gt;</cite> ein Token registriert und in der Plugin-Konfiguration hinterlegt werden. Damit sind bis zu 5000 Zugriffe pro Stunde möglich.</p>
 <p>Die Plugin-Parameter sind unter <a class="reference internal" href="../../plugins_doc/config/githubplugin.html"><span class="doc">Plugin ‚githubplugin‘ Konfiguration</span></a> beschrieben.</p>
 </section>

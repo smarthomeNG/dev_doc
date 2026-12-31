@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.metadata &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 31. Dezember 2026, commit 963992d) Dokumentation</title>
+  <title>lib.metadata &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 31. Dezember 2026, commit 0abc8d3) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=f2e613b4"></script>
+      <script src="../../_static/documentation_options.js?v=e8a7493b"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -612,7 +612,10 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html">githubplugin</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#originale-ersetzen-pull-requests-testen">Originale ersetzen (Pull Requests testen)</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#anforderungen">Anforderungen</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#notwendige-software">Notwendige Software</a></li>
 </ul>
@@ -3375,7 +3378,10 @@
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#webinterface">Webinterface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/garminconnect/user_doc.html#plugin-funktionen">Plugin-Funktionen</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html">githubplugin</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#beschreibung">Beschreibung</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#originale-ersetzen-pull-requests-testen">Originale ersetzen (Pull Requests testen)</a></li>
+</ul>
+</li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#anforderungen">Anforderungen</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="../../plugins/githubplugin/user_doc.html#notwendige-software">Notwendige Software</a></li>
 </ul>
@@ -7121,6 +7127,7 @@
 <span class="c1">#  along with SmartHomeNG  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
 <span class="c1">#########################################################################</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
@@ -7235,6 +7242,8 @@
         <span class="c1"># that situation are already required to keep at the shng base dir</span>
         <span class="n">basedir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="o">.</span><span class="n">get_basedir</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sh</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s1">'.'</span>
         <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">basedir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">relative_filename</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_filename</span> <span class="o">=</span> <span class="n">filename</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_file_digest</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_file_digest</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">meta</span> <span class="o">=</span> <span class="n">_normalize_description_newlines</span><span class="p">(</span><span class="n">shyaml</span><span class="o">.</span><span class="n">yaml_load</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">ordered</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span> <span class="o">=</span> <span class="kc">None</span>
@@ -7797,6 +7806,18 @@
                 <span class="k">return</span> <span class="kc">False</span>
         <span class="k">return</span> <span class="kc">True</span></div>
 
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_file_digest</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Returns a hash of the definition file, None if it cannot be read."""</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_filename</span><span class="p">,</span> <span class="s1">'rb'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_changed_on_disk</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Tells whether the definition file has another content than when this object was created."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_file_digest</span><span class="p">()</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_digest</span>
 
 <div class="viewcode-block" id="Metadata.get_version">
 <a class="viewcode-back" href="../../lib/metadata.html#lib.metadata.Metadata.get_version">[Doku]</a>
