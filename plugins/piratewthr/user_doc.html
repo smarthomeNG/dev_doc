@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>piratewthr &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 30. Dezember 2026, commit 963992d) Dokumentation</title>
+  <title>piratewthr &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 31. Dezember 2026, commit 963992d) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -18,7 +18,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=05b13119"></script>
+      <script src="../../_static/documentation_options.js?v=f2e613b4"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -2606,6 +2606,7 @@
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">piratewthr</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#einheiten">Einheiten</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#item-konfiguration">Item Konfiguration</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#besonderheiten">Besonderheiten</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#instanzen">Instanzen</a></li>
@@ -4086,6 +4087,7 @@
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">piratewthr</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#einheiten">Einheiten</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#item-konfiguration">Item Konfiguration</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#besonderheiten">Besonderheiten</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#instanzen">Instanzen</a></li>
@@ -7115,6 +7117,45 @@ und das API ist auch nur noch bis Ende März 2023 zugänglich.</p>
 <section id="konfiguration">
 <h2>Konfiguration<a class="headerlink" href="#konfiguration" title="Link to this heading"></a></h2>
 <p>Die Informationen zur Konfiguration des Plugins sind unter <a class="reference internal" href="../../plugins_doc/config/piratewthr.html"><span class="doc">Plugin ‚piratewthr‘ Konfiguration</span></a> beschrieben.</p>
+<p>Jeder Abruf verwendet eine neue HTTP-Session, die anschließend auch im Fehlerfall geschlossen wird.
+Verbindungen werden nicht über Updatezyklen hinweg wiederverwendet.
+Für HTTP-Anfragen gelten ein Verbindungs-Timeout von 5 Sekunden und ein Lese-Timeout von 30 Sekunden.
+Der Lese-Timeout begrenzt die Wartezeit ohne empfangene Daten, nicht die Gesamtdauer der Anfrage.
+Bei einem Timeout bleiben die bisherigen Wetterwerte erhalten; der nächste reguläre Updatezyklus versucht
+den Abruf erneut. Die Warnmeldung enthält die angefragte URL mit maskiertem API-Schlüssel.
+Zum manuellen Testen muss <code class="docutils literal notranslate"><span class="pre">&lt;redacted&gt;</span></code> in dieser URL durch den eigenen API-Schlüssel ersetzt werden.</p>
+<p>HTTP-Fehler und fehlerhafte Datenstrukturen werden protokolliert und ohne Änderung der bisherigen
+Wetterwerte verworfen. Bei HTTP 401/403 sind API-Schlüssel und Zugriffsrechte zu prüfen;
+HTTP 429 bedeutet, dass das API-Limit erreicht wurde. Es erfolgt kein sofortiger Wiederholungsversuch.
+Stündliche Vorhersagen können auch ohne Tagesvorhersage verarbeitet werden.
+Fehlende oder ungültige Messwerte werden bei Mittelwerten mit einer Warnung ausgelassen;
+ohne gültige Messwerte wird kein Mittelwert geschrieben.
+Im INFO-Log stehen HTTP-Status und Abrufdauer, die vollständige JSON-Antwort nur im DEBUG-Log.
+Beim Stoppen des Plugins wird dessen Scheduler-Eintrag entfernt.</p>
+<section id="einheiten">
+<h3>Einheiten<a class="headerlink" href="#einheiten" title="Link to this heading"></a></h3>
+<p>Der Parameter <code class="docutils literal notranslate"><span class="pre">units</span></code> bestimmt die Einheiten der API-Antwort:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ca</span></code> (Standard): metrische Einheiten, Windgeschwindigkeit und Böen in km/h.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">si</span></code>: metrische Einheiten, Windgeschwindigkeit und Böen in m/s.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uk</span></code>: metrische Einheiten, Windgeschwindigkeit und Böen in mph sowie Sichtweite und Entfernungen in Meilen.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">us</span></code>: imperiale Einheiten, z.B. Temperatur in °F und Niederschlagsintensität in Zoll pro Stunde.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">auto</span></code>: Einheiten des Landes der angefragten Position; bei unbekanntem Land verwendet die API <code class="docutils literal notranslate"><span class="pre">us</span></code>.
+Das Plugin akzeptiert die von der API unter <code class="docutils literal notranslate"><span class="pre">flags/units</span></code> zurückgegebenen konkreten Einheiten.</p></li>
+</ul>
+<p>Für <code class="docutils literal notranslate"><span class="pre">ca</span></code> gelten insbesondere:</p>
+<ul class="simple">
+<li><p>Temperatur und Taupunkt: °C.</p></li>
+<li><p>Windgeschwindigkeit und Böen: km/h.</p></li>
+<li><p>Luftdruck: hPa.</p></li>
+<li><p>Niederschlagsintensität: mm/h.</p></li>
+<li><p>Niederschlags- und Schneeakkumulation: cm.</p></li>
+<li><p>Sichtweite und Entfernung zum nächsten Sturm: km.</p></li>
+<li><p>Höhe: m.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">ca</span></code> bezeichnet das kanadische Einheitenprofil, nicht den Standort oder die Sprache.
+Die vollständige Zuordnung ist in der <a class="reference external" href="https://docs.pirateweather.net/en/latest/API/#units">Pirate Weather API-Dokumentation</a> beschrieben.</p>
+</section>
 <section id="item-konfiguration">
 <h3>Item Konfiguration<a class="headerlink" href="#item-konfiguration" title="Link to this heading"></a></h3>
 <p>Eine sehr einfache Möglichkeit die benötigten Items das Plugins zu definieren, ist die Nutzung des mit dem
@@ -7191,8 +7232,20 @@ Zeile das Icon in der Spalte <strong>Web Interface</strong> anklicken.</p>
 <section id="beispiele">
 <h3>Beispiele<a class="headerlink" href="#beispiele" title="Link to this heading"></a></h3>
 <p>Folgende Informationen können im Webinterface angezeigt werden:</p>
-<p>Oben rechts werden allgemeine Parameter zum Plugin angezeigt.</p>
-<p>Im ersten Tab werden die Items angezeigt, die das piratewthr Plugin nutzen:</p>
+<p>Oben rechts werden allgemeine Parameter zum Plugin angezeigt.
+Der API-Schlüssel ist standardmäßig maskiert. Über das Augen-Symbol lässt er sich anzeigen
+und anschließend wieder verbergen. Das Kopier-Symbol kopiert den vollständigen Schlüssel
+auch im maskierten Zustand in die Zwischenablage. Neben der URL kopiert ein weiteres
+Kopier-Symbol die vollständige Abruf-URL einschließlich des API-Schlüssels.
+Ein Häkchen zeigt Erfolg, ein Warnsymbol einen Fehler an. Die Rückmeldung bleibt bestehen,
+bis an einer anderen Stelle der Seite geklickt wird; dann erscheint wieder das Kopier-Symbol.
+Die Meldung erscheint als Tooltip am Kopier-Symbol und wird für Screenreader bereitgestellt,
+ohne die Höhe des Kopfbereichs zu verändern.
+Die Anzeige übernimmt den Hintergrund der Tabelle.
+Die Maskierung ist keine Zugriffskontrolle:
+Der Schlüssel ist weiterhin im HTML und in der verlinkten Abruf-URL enthalten.</p>
+<p>Im ersten Tab werden die Items angezeigt, die das piratewthr Plugin nutzen:
+Listen und Dictionaries werden als eingerücktes JSON dargestellt, auch bei automatischen Aktualisierungen.</p>
 <img alt="../../_images/webif_tab15.jpg" class="screenshot" src="../../_images/webif_tab15.jpg" />
 <p>Im zweiten Tab werden die piratewthr Rohdaten (JSON Format) angezeigt:</p>
 <img alt="../../_images/webif_tab24.jpg" class="screenshot" src="../../_images/webif_tab24.jpg" />
