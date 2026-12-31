@@ -1,0 +1,371 @@
+.. |_| unicode:: 0xA0
+
+
+==========================
+Plugin 'dwd' Konfiguration
+==========================
+
+
+.. index:: Plugins; dwd Konfiguration
+
+.. image:: /_static/img/web.svg
+   :alt: plugin type logo
+   :width: 300px
+   :height: 300px
+   :scale: 50%
+   :align: left
+
+.. |br| raw:: html
+
+   <br />
+
+Im folgenden sind etwaige Anforderungen und unterstützte Hardware beschrieben. Danach folgt die               Beschreibung, wie das Plugin **dwd** konfiguriert wird. Außerdem ist im folgenden               beschrieben, wie das Plugin in den Item Definitionen genutzt werden kann. [#f1]_ 
+
+Es handelt sich bei diesem Plugin um ein **web Plugin**.
+
+**ACHTUNG**: Dieses Plugin ist als develop gekennzeichnet. Es kann daher sein, dass es                  noch nicht sämtliche Funktionen unterstützt oder noch fehlerhaft ist.
+
+
+
+Beschreibung
+============
+
+Warnungen, Vorhersagen und Beobachtungen des Deutschen Wetterdienstes.
+
+
+Anforderungen
+=============
+
+
+
+
+ - Minimum SmartHomeNG Version: **2.0.0**
+
+Konfiguration
+=============
+
+
+Im folgenden ist beschrieben, wie das Plugin **dwd** konfiguriert wird. Außerdem ist im folgenden beschrieben, wie das Plugin in den Item Definitionen genutzt werden kann.
+
+
+=========
+Parameter
+=========
+
+
+Das Plugin verfügt über folgende Parameter, die in der Datei ``../etc/plugin.yaml`` konfiguriert werden:
+
+
+cycle
+=====
+
+
+Abfrageintervall für Warnungen in Sekunden.
+
+ - Datentyp: **int**
+ - Standardwert: **600**
+
+ - Minimalwert: **1**
+
+forecast_cycle
+==============
+
+
+Abfrageintervall für die Vorhersage in Sekunden.
+
+ - Datentyp: **int**
+ - Standardwert: **3600**
+
+ - Minimalwert: **1**
+
+latitude
+========
+
+
+Breitengrad; leer für den SmartHomeNG-Standort. Zusammen mit longitude angeben.
+
+ - Datentyp: **str**
+
+
+longitude
+=========
+
+
+Längengrad; leer für den SmartHomeNG-Standort. Zusammen mit latitude angeben.
+
+ - Datentyp: **str**
+
+
+observation_cycle
+=================
+
+
+Abfrageintervall für Beobachtungen in Sekunden.
+
+ - Datentyp: **int**
+ - Standardwert: **600**
+
+ - Minimalwert: **1**
+
+warning_language
+================
+
+
+Sprache der DWD-Warnungen sowie der Wetterbeschreibungen für Vorhersagen und Beobachtungen. auto verwendet die SmartHomeNG-Sprache, bei nicht unterstützten Sprachen Englisch.
+
+ - Datentyp: **str**
+ - Standardwert: **auto**
+
+ - Mögliche Werte:
+
+   - **auto**
+   - **de**
+   - **en**
+   - **fr**
+
+
+==============
+Item Attribute
+==============
+
+
+Das Plugin unterstützt folgende Item Attribute, die in den Dateien im Verzeichnis  ``../items`` verwendet werden:
+
+
+dwd_data
+========
+
+
+Datensatz oder Bildlink: warning_details, forecast, observations oder image_*.
+
+ - Datentyp: **str**
+
+
+dwd_forecast
+============
+
+
+Vorhersageelement und Feld, z. B. TTT.value, TTT.available oder ww.text; valid_at für den Zeitpunkt.
+
+ - Datentyp: **str**
+
+
+dwd_observation
+===============
+
+
+Beobachtungswert und Feld, z. B. temperature.value oder present_weather.text.
+
+ - Datentyp: **str**
+
+
+dwd_warning
+===========
+
+
+Warnungstyp und Feld, z. B. sturm.level, sturm.text, sturm.upcoming_level oder sturm.upcoming_text.
+
+ - Datentyp: **str**
+
+
+============
+Item-Structs
+============
+
+
+Das Plugin stellt die folgenden Item-Structs zur Verfügung. Diese Informationen sind aus der `plugin.yaml` entnommen und möglicherweise nicht vollständig.
+
+
+forecast
+========
+
+
+.. treeview::
+     - :dir:`folder` **forecast** (`dict`, ---)
+         - :dir:`folder` **current** (`foo`, ---)
+             - :dir:`file` **valid_at** (`str`, ---)
+             - :dir:`folder` **reduced_pressure** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **surface_pressure_absolute_error** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **sea_level_pressure_icao** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **temperature_2m** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **temperature_2m_absolute_error** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **dew_point_2m** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **dew_point_2m_absolute_error** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **temperature_5cm** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **wind_direction** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **wind_direction_absolute_error** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **wind_speed** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **wind_speed_absolute_error** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **cloud_cover** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **cloud_cover_effective** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **cloud_cover_low_mid** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **cloud_cover_high** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **cloud_cover_mid** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **cloud_cover_low** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **cloud_cover_below_500ft** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **convective_cloud_base** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **visibility** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **visibility_below_1000m_probability** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **significant_weather** (`num`, ---)
+                 - :dir:`file` **str** (`str`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+             - :dir:`folder` **snow_depth** (`num`, ---)
+                 - :dir:`file` **available** (`bool`, ---)
+
+
+images
+======
+
+
+.. treeview::
+     - :dir:`folder` **images** (`foo`, ---)
+         - :dir:`file` **radar** (`str`, ---)
+         - :dir:`file` **radar_legend** (`str`, ---)
+         - :dir:`file` **satellite** (`str`, ---)
+         - :dir:`file` **satellite_weather** (`str`, ---)
+         - :dir:`file` **forecast_today** (`str`, ---)
+         - :dir:`file` **forecast_tomorrow** (`str`, ---)
+
+
+observations
+============
+
+
+.. treeview::
+     - :dir:`folder` **observations** (`dict`, ---)
+         - :dir:`folder` **present_weather** (`num`, ---)
+             - :dir:`file` **str** (`str`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **temperature** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **dew_point** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **humidity** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **pressure** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **wind_speed** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **wind_direction** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **wind_gust** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **precipitation** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **cloud_cover** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **visibility** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+         - :dir:`folder` **total_snow_depth** (`num`, ---)
+             - :dir:`file` **available** (`bool`, ---)
+             - :dir:`file` **observed_at** (`str`, ---)
+
+
+warnings
+========
+
+DWD-Wetterwarnungen
+
+.. treeview::
+     - :dir:`folder` **warnings** (`foo`, DWD-Wetterwarnungen)
+         - :dir:`file` **details** (`list`, ---)
+         - :dir:`folder` **upcoming** (`foo`, ---)
+             - :dir:`folder` **gewitter** (`num`, ---)
+                 - :dir:`file` **str** (`str`, ---)
+             - :dir:`folder` **glatteisregen** (`num`, ---)
+                 - :dir:`file` **str** (`str`, ---)
+             - :dir:`folder` **regen** (`num`, ---)
+                 - :dir:`file` **str** (`str`, ---)
+             - :dir:`folder` **schnee** (`num`, ---)
+                 - :dir:`file` **str** (`str`, ---)
+             - :dir:`folder` **sturm** (`num`, ---)
+                 - :dir:`file` **str** (`str`, ---)
+             - :dir:`folder` **temperatur** (`num`, ---)
+                 - :dir:`file` **str** (`str`, ---)
+             - :dir:`folder` **strassenglaette** (`num`, ---)
+                 - :dir:`file` **str** (`str`, ---)
+         - :dir:`folder` **gewitter** (`num`, ---)
+             - :dir:`file` **str** (`str`, ---)
+         - :dir:`folder` **glatteisregen** (`num`, ---)
+             - :dir:`file` **str** (`str`, ---)
+         - :dir:`folder` **regen** (`num`, ---)
+             - :dir:`file` **str** (`str`, ---)
+         - :dir:`folder` **schnee** (`num`, ---)
+             - :dir:`file` **str** (`str`, ---)
+         - :dir:`folder` **sturm** (`num`, ---)
+             - :dir:`file` **str** (`str`, ---)
+         - :dir:`folder` **temperatur** (`num`, ---)
+             - :dir:`file` **str** (`str`, ---)
+         - :dir:`folder` **strassenglaette** (`num`, ---)
+             - :dir:`file` **str** (`str`, ---)
+
+
+===============
+Logik Parameter
+===============
+
+
+Das Plugin verfügt über folgende Parameter, die in der Datei ``../etc/logic.yaml`` konfiguriert werden:
+
+Keine Logik Parameter in den Metadaten beschrieben - **Bitte in der README nachsehen** (siehe Fußnote)
+
+================
+Plugin Functions
+================
+
+
+Das Plugin verfügt über folgende öffentliche Funktionen, die z.B. in Logiken aufgerufen werden können.
+
+
+get_warning_details()
+=====================
+
+
+Gibt aktuelle und bevorstehende DWD-Warnungen mit Details zurück.
+
+ - Ergebnistyp der Funktion: **list**
+
+
+get_warnings()
+==============
+
+
+Gibt aktuelle DWD-Warnungen für den konfigurierten Standort zurück.
+
+ - Ergebnistyp der Funktion: **dict**
+
+
+.. [#f1] Diese Seite wurde aus den Metadaten des Plugins erzeugt.
