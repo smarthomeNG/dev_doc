@@ -2780,6 +2780,7 @@
 <li class="toctree-l5"><a class="reference internal" href="#funktionen">Funktionen</a></li>
 </ul>
 </li>
+<li class="toctree-l4"><a class="reference internal" href="#nur-lesender-zugriff">Nur lesender Zugriff</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#beispiele-und-nutzungshinweise">Beispiele und Nutzungshinweise</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#aufruf-des-webinterfaces">Aufruf des Webinterfaces</a></li>
@@ -5017,6 +5018,7 @@
 <li class="toctree-l5"><a class="reference internal" href="#funktionen">Funktionen</a></li>
 </ul>
 </li>
+<li class="toctree-l4"><a class="reference internal" href="#nur-lesender-zugriff">Nur lesender Zugriff</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#beispiele-und-nutzungshinweise">Beispiele und Nutzungshinweise</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#aufruf-des-webinterfaces">Aufruf des Webinterfaces</a></li>
@@ -7186,6 +7188,21 @@ Neustart von SmartHomeNG.</p>
 <p>Bitte die Dokumentation lesen, die aus den Metadaten der plugin.yaml erzeugt wurde.</p>
 </section>
 </section>
+<section id="nur-lesender-zugriff">
+<h2>Nur lesender Zugriff<a class="headerlink" href="#nur-lesender-zugriff" title="Link to this heading"></a></h2>
+<p>Freigegebene Items der Typen str, num und bool können über beide Interfaces auch geändert werden, beim
+einfachen Interface bereits durch den Aufruf einer URL. Sollen die Werte nur angezeigt werden, kann das
+in der <code class="docutils literal notranslate"><span class="pre">etc/plugin.yaml</span></code> mit dem Parameter <code class="docutils literal notranslate"><span class="pre">readonly</span></code> verhindert werden:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">webservices</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">plugin_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">webservices</span>
+<span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">set</span>
+<span class="w">    </span><span class="nt">readonly</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">True</span>
+</pre></div>
+</div>
+<p>Schreibende Zugriffe werden dann mit dem HTTP Status 403 und einer Fehlermeldung abgelehnt.</p>
+<p>Bei Änderungen über die Webservices steht in <code class="docutils literal notranslate"><span class="pre">changed_by</span></code> des Items der Name des Plugins und die
+IP Adresse des Clients.</p>
+</section>
 <section id="beispiele-und-nutzungshinweise">
 <h2>Beispiele und Nutzungshinweise<a class="headerlink" href="#beispiele-und-nutzungshinweise" title="Link to this heading"></a></h2>
 <p>Das Webservices Plugin unterstützt drei leicht unterschiedliche Arten von
@@ -7240,9 +7257,16 @@ Dabei werden nur Items der Typen String, Numerisch und Boolean, sowie die System
 berücksichtigt.
 Deren Typ ist mit <code class="docutils literal notranslate"><span class="pre">foo</span></code> definiert und effektiv sind es datetime Objekte.</p>
 <p>Im Folgenden eine Liste mit nur einem Item um den Rückgabewert zu illustrieren:</p>
-<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="w"> </span><span class="nt">"A_Crontab.OneBool"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A_Crontab.OneBool"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A_Crontab.OneBool"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bool"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"age"</span><span class="p">:</span><span class="w"> </span><span class="mf">113731.985496</span><span class="p">,</span><span class="w"> </span><span class="nt">"last_update"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-04-25 00:00:00.361957+02:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"last_change"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-04-24 09:06:15.333481+02:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"changed_by"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Init:Initial_Value"</span><span class="p">,</span><span class="w"> </span><span class="nt">"previous_value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"previous_age"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"previous_change"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-04-24 09:06:15.333481+02:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"enforce_updates"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"cache"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"eval"</span><span class="p">:</span><span class="w"> </span><span class="s2">"None"</span><span class="p">,</span><span class="w"> </span><span class="nt">"eval_trigger"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"cycle"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nt">"crontab"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nt">"autotimer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"threshold"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"config"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="nt">"logics"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"triggers"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://192.168.x.y:8383/rest/items/A_Crontab.OneBool"</span><span class="w"> </span><span class="p">}}</span>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="w"> </span><span class="nt">"A_Crontab.OneBool"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A_Crontab.OneBool"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A_Crontab.OneBool"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bool"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"age"</span><span class="p">:</span><span class="w"> </span><span class="mf">113731.985496</span><span class="p">,</span><span class="w"> </span><span class="nt">"last_update"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-04-25 00:00:00.361957+02:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"last_change"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-04-24 09:06:15.333481+02:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"changed_by"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Init:Initial_Value"</span><span class="p">,</span><span class="w"> </span><span class="nt">"previous_value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"previous_age"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"previous_change"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-04-24 09:06:15.333481+02:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"enforce_updates"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"cache"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"eval"</span><span class="p">:</span><span class="w"> </span><span class="s2">"None"</span><span class="p">,</span><span class="w"> </span><span class="nt">"eval_trigger"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"cycle"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nt">"crontab"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nt">"autotimer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"threshold"</span><span class="p">:</span><span class="w"> </span><span class="s2">"False"</span><span class="p">,</span><span class="w"> </span><span class="nt">"config"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="nt">"logics"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"triggers"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://192.168.x.y:8384/rest/items/A_Crontab.OneBool"</span><span class="w"> </span><span class="p">}}</span>
 </pre></div>
 </div>
+<p>Der Parameter <code class="docutils literal notranslate"><span class="pre">mode</span></code> bestimmt den Umfang der Daten:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mode=full</span></code>: Werte und Metadaten</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode=val</span></code>: je Item ein Objekt mit Pfad und Wert</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode=flat</span></code>: nur die Werte, im Schlüssel sind die Punkte des Item-Pfads durch Unterstriche ersetzt
+(siehe <em>Itemgruppe abfragen</em>)</p></li>
+</ul>
 </div>
 <input id="sd-tab-item-5" name="sd-tab-set-2" type="radio">
 <label aria-controls="sd-tab-item-5-content" class="sd-tab-label" for="sd-tab-item-5">
@@ -7263,6 +7287,30 @@ Itemgruppe abfragen (HTTP GET)</label><div class="sd-tab-content docutils" id="s
 gleichzeitig abzufragen. Dazu muss beim Item ein Attribut <code class="docutils literal notranslate"><span class="pre">webservices_set</span></code> mit dem Namen der Gruppe definiert werden.</p>
 <p>Beispielsweise sorgt eine Abfrage <code class="docutils literal notranslate"><span class="pre">http://192.168.1.1:8384/rest/itemset/lights</span></code> dafür, dass
 die Daten der Items mit dem Attribut <code class="docutils literal notranslate"><span class="pre">webservices_set:</span> <span class="pre">lights</span></code> als JSON formatierte Daten zurückgeliefert werden.</p>
+<p>Der Parameter <code class="docutils literal notranslate"><span class="pre">mode</span></code> bestimmt den Umfang der Daten:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mode=full</span></code>: Werte und Metadaten</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode=val</span></code>: nur die Werte, der Schlüssel ist der Item-Pfad</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode=flat</span></code>: nur die Werte, im Schlüssel sind die Punkte des Item-Pfads durch Unterstriche ersetzt</p></li>
+</ul>
+<p>Ohne den Parameter gilt das Attribut <code class="docutils literal notranslate"><span class="pre">webservices_data</span></code> des jeweiligen Items.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mode=flat</span></code> ist für Programme gedacht, die einen Punkt im Schlüssel als Verschachtelung verstehen.
+<code class="docutils literal notranslate"><span class="pre">http://192.168.1.1:8384/rest/itemset/lights?mode=flat</span></code> liefert beispielsweise:</p>
+<div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">"knx_gf_kitchen_light"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"knx_gf_office_light"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>Gegenüber <code class="docutils literal notranslate"><span class="pre">mode=val</span></code> ändern sich nur die Schlüssel. Hat kein Item einen Punkt im Pfad, sind beide Antworten gleich.</p>
+<p>Ergeben zwei Items eines Sets den gleichen Schlüssel (<code class="docutils literal notranslate"><span class="pre">a.b_c</span></code> und <code class="docutils literal notranslate"><span class="pre">a_b.c</span></code>), wird nur das erste
+ausgeliefert und eine Warnung ins Log geschrieben.</p>
+<p>Die Anzeige in gethomepage kann damit alle Werte mit einer Abfrage holen:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">widget</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customapi</span>
+<span class="w">  </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://192.168.1.1:8384/rest/itemset/lights?mode=flat</span>
+<span class="w">  </span><span class="nt">mappings</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">field</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">knx_gf_office_light</span>
+<span class="w">      </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Büro</span>
+</pre></div>
+</div>
 </div>
 <input id="sd-tab-item-7" name="sd-tab-set-2" type="radio">
 <label aria-controls="sd-tab-item-7-content" class="sd-tab-label" for="sd-tab-item-7">
