@@ -7164,7 +7164,9 @@ registrieren.</p>
 <p class="admonition-title">Wichtig</p>
 <p>Tankerkönig erlaubt nur eine begrenzte Anzahl an Anfragen. Es sollten nicht zu häufig
 und nicht für zu viele Tankstellen gleichzeitig Daten abgefragt werden - siehe
-<a class="reference external" href="https://creativecommons.tankerkoenig.de/#techInfo">https://creativecommons.tankerkoenig.de/#techInfo</a>. Stammdaten einer Tankstelle (Name,
+<a class="reference external" href="https://creativecommons.tankerkoenig.de/#techInfo">https://creativecommons.tankerkoenig.de/#techInfo</a>. Für Hausautomationen ist höchstens eine
+Abfrage alle 5 Minuten erlaubt, <code class="docutils literal notranslate"><span class="pre">price_update_cycle</span></code> sollte also mindestens 300 sein. Andernfalls
+kann der API-Key gesperrt werden. Stammdaten einer Tankstelle (Name,
 Adresse, …) ändern sich praktisch nie und sollten deshalb einmalig gespeichert werden
 (z.B. in einem Item oder einer eigenen Datenhaltung), statt sie bei jeder Preisabfrage
 erneut mit abzurufen. Andernfalls kann es zu einer Kontaktaufnahme durch Tankerkönig
@@ -7175,6 +7177,22 @@ wegen unangemessener Nutzung der Schnittstelle kommen.</p>
 <h2>Konfiguration<a class="headerlink" href="#konfiguration" title="Link to this heading"></a></h2>
 <p>Diese Plugin Parameter und die Informationen zur Item-spezifischen Konfiguration des Plugins sind
 unter <a class="reference internal" href="../../plugins_doc/config/tankerkoenig.html"><span class="doc">Plugin ‚tankerkoenig‘ Konfiguration</span></a> beschrieben.</p>
+<p>Am einfachsten wird eine Tankstelle mit dem mitgelieferten Struct angelegt. Die ID der Tankstelle findet man zum
+Beispiel mit der Funktion <code class="docutils literal notranslate"><span class="pre">get_petrol_stations</span></code> (siehe Beispiele).</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">tankstelle</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">str</span>
+<span class="w">    </span><span class="nt">tankerkoenig_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">24a381e3-0d72-416d-bfd8-b2f65f6e5802</span>
+<span class="w">    </span><span class="nt">tankerkoenig_attr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">name</span>
+<span class="w">    </span><span class="nt">struct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tankerkoenig.petrol_station</span>
+</pre></div>
+</div>
+<p>Geschlossene Tankstellen melden keine Preise. Die Items behalten dann den letzten Preis, ob die Tankstelle geöffnet ist,
+zeigt das Item mit <code class="docutils literal notranslate"><span class="pre">tankerkoenig_attr:</span> <span class="pre">Open</span></code>. Auch wenn Tankerkönig nicht erreichbar ist, bleiben alle Werte
+unverändert. Der Ausfall und sein Ende werden je einmal im Log gemeldet.</p>
+<p>Die Stammdaten werden nach dem Start und danach im Abstand von <code class="docutils literal notranslate"><span class="pre">details_update_cycle</span></code> abgefragt. Fehlen sie wegen eines
+Fehlers, wird die Abfrage stündlich wiederholt.</p>
+<p>Ein Item mit <code class="docutils literal notranslate"><span class="pre">tankerkoenig_admin:</span> <span class="pre">update</span></code> startet eine Preisabfrage, wenn es auf <code class="docutils literal notranslate"><span class="pre">True</span></code> gesetzt wird, und wird danach
+zurückgesetzt.</p>
 </section>
 <section id="beispiele">
 <h2>Beispiele<a class="headerlink" href="#beispiele" title="Link to this heading"></a></h2>
@@ -7185,6 +7203,8 @@ unter <a class="reference internal" href="../../plugins_doc/config/tankerkoenig.
 <span class="n">sh</span><span class="o">.</span><span class="n">petrol_station</span><span class="o">.</span><span class="n">cheapest</span><span class="o">.</span><span class="n">price</span><span class="p">(</span><span class="n">cheapest</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s1">'price'</span><span class="p">])</span>
 </pre></div>
 </div>
+<p>Mit <code class="docutils literal notranslate"><span class="pre">'all'</span></code> statt <code class="docutils literal notranslate"><span class="pre">'diesel'</span></code> enthält das Ergebnis die Preise aller Sorten in <code class="docutils literal notranslate"><span class="pre">e5</span></code>, <code class="docutils literal notranslate"><span class="pre">e10</span></code> und <code class="docutils literal notranslate"><span class="pre">diesel</span></code> statt in
+<code class="docutils literal notranslate"><span class="pre">price</span></code> und ist nach Entfernung sortiert. Findet sich keine Tankstelle oder schlägt die Abfrage fehl, ist die Liste leer.</p>
 <p>Daten einer bekannten, per ID referenzierten Tankstelle abrufen:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">detail</span> <span class="o">=</span> <span class="n">sh</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">tankerkoenig</span><span class="o">.</span><span class="n">get_petrol_station_detail</span><span class="p">(</span><span class="n">sh</span><span class="o">.</span><span class="n">petrol_station</span><span class="o">.</span><span class="n">DemoBavariaPetrol</span><span class="o">.</span><span class="n">conf</span><span class="p">[</span><span class="s1">'tankerkoenig_id'</span><span class="p">])</span>
 <span class="n">sh</span><span class="o">.</span><span class="n">petrol_station</span><span class="o">.</span><span class="n">DemoBavariaPetrol</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="n">detail</span><span class="p">[</span><span class="s1">'name'</span><span class="p">])</span>
@@ -7195,9 +7215,8 @@ unter <a class="reference internal" href="../../plugins_doc/config/tankerkoenig.
 </section>
 <section id="web-interface">
 <h2>Web Interface<a class="headerlink" href="#web-interface" title="Link to this heading"></a></h2>
-<p>Das WebIF bietet 3 Reiter. Auf Reiter 1 werden die verbundenen Items und deren Werte gezeigt. Auf Reiter 2 werden
-die mit Items verbundenen Tankstellen (Station-IDs) mit Preisen und Öffnungszeiten dargestellt. Reiter 3 enthält
-Maintenance/Debug Informationen und ist nur bei entsprechenden Log-Level aktiv.</p>
+<p>Das Webinterface hat zwei Reiter. Reiter 1 zeigt die verbundenen Items und deren Werte, Reiter 2 die Tankstellen mit
+Preisen, Status und Öffnungszeiten. Mit dem Button <strong>Preise jetzt abfragen</strong> werden die Preise sofort aktualisiert.</p>
 </section>
 </section>
 

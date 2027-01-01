@@ -37,7 +37,7 @@ Anforderungen
 
 
 
- - Minimum SmartHomeNG Version: **1.9**
+ - Minimum SmartHomeNG Version: **2.1.0-dev.3**
 
 Konfiguration
 =============
@@ -80,11 +80,20 @@ details_update_cycle
    - **disabled**
 
 
+pause_item
+==========
+
+
+Item, um die Ausführung des Plugins zu steuern
+
+ - Datentyp: **str**
+
+
 price_update_cycle
 ==================
 
 
-(optional) Zeit zwischen zwei Preisaktualisierungen.
+(optional) Zeit zwischen zwei Preisaktualisierungen in Sekunden, 0 schaltet sie ab. Die Nutzungsbedingungen von Tankerkönig erlauben Hausautomationen höchstens eine Abfrage alle 5 Minuten (300).
 
  - Datentyp: **int**
  - Standardwert: **900**
@@ -184,7 +193,7 @@ get_petrol_station_detail(station_id)
 =====================================
 
 
-Diese Funktion gibt Details über eine Tankstelle als DICT mit folgenden Keys zurück: 'e5', 'e10', 'diesel', 'street', 'houseNumber', 'postCode', 'place', 'brand', 'id', 'lng', 'name', 'lat', 'isOpen'
+Diese Funktion gibt Details über eine Tankstelle als DICT mit folgenden Keys zurück: 'e5', 'e10', 'diesel', 'street', 'houseNumber', 'postCode', 'place', 'brand', 'id', 'lng', 'name', 'lat', 'isOpen', 'openingTimes', 'wholeDay'
 
  - Ergebnistyp der Funktion: **dict**
 
@@ -200,7 +209,7 @@ get_petrol_station_detail_reduced(station_id)
 =============================================
 
 
-Diese Funktion gibt Details über eine Tankstelle als DICT mit folgenden Keys zurück: 'street', 'houseNumber', 'postCode', 'place', 'brand', 'id', 'lng', 'name', 'lat'
+Diese Funktion gibt Details über eine Tankstelle als DICT mit folgenden Keys zurück: 'street', 'houseNumber', 'postCode', 'place', 'brand', 'id', 'lng', 'name', 'lat', 'openingTimes', 'wholeDay', 'address'
 
  - Ergebnistyp der Funktion: **dict**
 
@@ -232,7 +241,7 @@ get_petrol_stations(lat, lon, price, sort, rad)
 ===============================================
 
 
-Diese Funktion liefert eine Liste (ein DICT je Tankstelle) mit den Tankstellen im Umkreis.
+Diese Funktion liefert eine Liste (ein DICT je Tankstelle) mit den Tankstellen im Umkreis. Der Preis steht im Key 'price', bei price='all' stehen die Preise in 'e5', 'e10' und 'diesel'. Bei einem Fehler ist die Liste leer.
 
  - Ergebnistyp der Funktion: **list(dict)**
 
@@ -254,7 +263,7 @@ Diese Funktion liefert eine Liste (ein DICT je Tankstelle) mit den Tankstellen i
     - Datentyp: **str**
 
 **sort**
-    Sortierreihenfolge der Ergebnisse, nur 'price' wird unterstützt.
+    Sortierreihenfolge der Ergebnisse, 'price' oder 'dist' (Entfernung). Bei 'all' wird immer nach Entfernung sortiert.
 
     - Datentyp: **str**
 
