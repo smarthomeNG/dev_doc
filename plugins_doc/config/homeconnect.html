@@ -2456,6 +2456,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#voraussetzungen">Voraussetzungen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#konfiguration">Konfiguration</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#web-interface">Web Interface</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#geschirrspuler-items">Geschirrspüler-Items</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/ical/user_doc.html">ical</a><ul>
@@ -3453,6 +3454,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#voraussetzungen">Voraussetzungen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#konfiguration">Konfiguration</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#web-interface">Web Interface</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plugins/homeconnect/user_doc.html#geschirrspuler-items">Geschirrspüler-Items</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../plugins/homematic/user_doc.html">homematic</a><ul>
@@ -7160,7 +7162,8 @@
 <h2>Anforderungen<a class="headerlink" href="#anforderungen" title="Link to this heading"></a></h2>
 <blockquote>
 <div><ul class="simple">
-<li><p>Minimum SmartHomeNG Version: <strong>1.7</strong></p></li>
+<li><p>Minimum SmartHomeNG Version: <strong>1.9.4</strong></p></li>
+<li><p>Minimum Python Version: <strong>3.10</strong></p></li>
 </ul>
 </div></blockquote>
 </section>
@@ -7200,6 +7203,16 @@
 </ul>
 </div></blockquote>
 </section>
+<section id="redirect-uri">
+<h2>redirect_uri<a class="headerlink" href="#redirect-uri" title="Link to this heading"></a></h2>
+<p>Redirect URL auf einem öffentlichen Endpunkt von &lt;SHNG&gt;/plugin/homeconnect/, oder einer Weiterleitung dorthin.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Datentyp: <strong>str</strong></p></li>
+<li><p>Standardwert: <strong>False</strong></p></li>
+</ul>
+</div></blockquote>
+</section>
 <section id="simulate">
 <h2>simulate<a class="headerlink" href="#simulate" title="Link to this heading"></a></h2>
 <p>Aktiviert den Simulationsmodus, um gegen virtuelle Geräte (Appliances) zu testen.</p>
@@ -7216,7 +7229,7 @@
 <p>Das Plugin unterstützt folgende Item Attribute, die in den Dateien im Verzeichnis  <code class="docutils literal notranslate"><span class="pre">../items</span></code> verwendet werden:</p>
 <section id="ha-id">
 <h2>ha_id<a class="headerlink" href="#ha-id" title="Link to this heading"></a></h2>
-<p>haId des jeweiligen Items (siehe Appliance Liste im WebInterface des Plugins).</p>
+<p>haId des Geräts; kann am Item oder einem übergeordneten Item angegeben werden.</p>
 <blockquote>
 <div><ul class="simple">
 <li><p>Datentyp: <strong>str</strong></p></li>
@@ -7225,13 +7238,25 @@
 </section>
 <section id="homeconnect-data-type">
 <h2>homeconnect_data_type<a class="headerlink" href="#homeconnect-data-type" title="Link to this heading"></a></h2>
-<p>HomeConnect Datentyp des jeweiligen Items.</p>
+<p>HomeConnect Datentyp des Items. is_running und door_closed benötigen ein Item-Eval wie im Struct dishwasher.</p>
 <blockquote>
 <div><ul class="simple">
 <li><p>Datentyp: <strong>str</strong></p></li>
 <li><p>Mögliche Werte:</p>
 <ul>
 <li><p><strong>status</strong></p></li>
+<li><p><strong>statuses</strong></p></li>
+<li><p><strong>operation_state</strong></p></li>
+<li><p><strong>is_running</strong></p></li>
+<li><p><strong>door_state</strong></p></li>
+<li><p><strong>door_closed</strong></p></li>
+<li><p><strong>available_programs</strong></p></li>
+<li><p><strong>active_program</strong></p></li>
+<li><p><strong>selected_program</strong></p></li>
+<li><p><strong>active_options</strong></p></li>
+<li><p><strong>selected_options</strong></p></li>
+<li><p><strong>remaining_program_time</strong></p></li>
+<li><p><strong>program_progress</strong></p></li>
 </ul>
 </li>
 </ul>
@@ -7241,7 +7266,32 @@
 <section id="item-structs">
 <h1>Item-Structs<a class="headerlink" href="#item-structs" title="Link to this heading"></a></h1>
 <p>Das Plugin stellt die folgenden Item-Structs zur Verfügung. Diese Informationen sind aus der <cite>plugin.yaml</cite> entnommen und möglicherweise nicht vollständig.</p>
-<p><strong>Keine</strong></p>
+<section id="dishwasher">
+<h2>dishwasher<a class="headerlink" href="#dishwasher" title="Link to this heading"></a></h2>
+<div class="treeview docutils container">
+<ul class="simple">
+<li><dl class="simple">
+<dt><span class="treeview-icon treeview-dir-folder" title="folder"></span> <strong>dishwasher</strong> (<cite>foo</cite>, —)</dt><dd><ul>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>connected</strong> (<cite>bool</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>operation_state</strong> (<cite>str</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>is_running</strong> (<cite>bool</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>door_state</strong> (<cite>str</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>door_closed</strong> (<cite>bool</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>statuses</strong> (<cite>dict</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>available_programs</strong> (<cite>list</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>active_program</strong> (<cite>str</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>selected_program</strong> (<cite>str</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>active_options</strong> (<cite>dict</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>selected_options</strong> (<cite>dict</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>remaining_program_time</strong> (<cite>num</cite>, —)</p></li>
+<li><p><span class="treeview-icon treeview-dir-file" title="file"></span> <strong>program_progress</strong> (<cite>num</cite>, —)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div>
+</section>
 </section>
 <section id="logik-parameter">
 <h1>Logik Parameter<a class="headerlink" href="#logik-parameter" title="Link to this heading"></a></h1>
@@ -7344,10 +7394,10 @@
 </section>
 <section id="start-program-ha-id-program-key-options">
 <h2>start_program(ha_id, program_key, options)<a class="headerlink" href="#start-program-ha-id-program-key-options" title="Link to this heading"></a></h2>
-<p>Startet das Programm einer Appliance.</p>
+<p>Startet ein Programm. Erfolg: Antwort-Dictionary (bei leerer Antwort ein leeres Dictionary). Bei Fehler: leerer String; bei unbekannter ha_id: None. Fehler werden protokolliert.</p>
 <blockquote>
 <div><ul class="simple">
-<li><p>Ergebnistyp der Funktion: <strong>str</strong></p></li>
+<li><p>Ergebnistyp der Funktion: <strong>dict</strong></p></li>
 </ul>
 </div></blockquote>
 <p><strong>Parameter:</strong></p>
@@ -7362,19 +7412,19 @@
 <li><p>Datentyp: <strong>str</strong></p></li>
 </ul>
 </dd>
-<dt><strong>options</strong></dt><dd><p>Optionen des Programms, das ausgeführt werden soll (im Web-Interface des Plugins zu sehen)</p>
+<dt><strong>options</strong></dt><dd><p>Optional; Liste von Home-Connect-Optionen als Dictionaries mit key und value, z. B. [{‚key‘: ‚…‘, ‚value‘: true}]. Ohne Angabe werden keine Optionen gesendet.</p>
 <ul class="simple">
-<li><p>Datentyp: <strong>str</strong></p></li>
+<li><p>Datentyp: <strong>list</strong></p></li>
 </ul>
 </dd>
 </dl>
 </section>
 <section id="stop-program-ha-id-program-key-options">
 <h2>stop_program(ha_id, program_key, options)<a class="headerlink" href="#stop-program-ha-id-program-key-options" title="Link to this heading"></a></h2>
-<p>Stoppt das Programm einer Appliance.</p>
+<p>Stoppt das aktuell aktive Programm einer Appliance. Erfolg: Antwort-Dictionary; bei Fehler: leerer String; bei unbekannter ha_id: None. Fehler werden protokolliert.</p>
 <blockquote>
 <div><ul class="simple">
-<li><p>Ergebnistyp der Funktion: <strong>str</strong></p></li>
+<li><p>Ergebnistyp der Funktion: <strong>dict</strong></p></li>
 </ul>
 </div></blockquote>
 <p><strong>Parameter:</strong></p>
@@ -7384,12 +7434,12 @@
 <li><p>Datentyp: <strong>str</strong></p></li>
 </ul>
 </dd>
-<dt><strong>program_key</strong></dt><dd><p>program_key des Programms, das gestoppt werden soll (im Web-Interface des Plugins zu sehen)</p>
+<dt><strong>program_key</strong></dt><dd><p>Aus Kompatibilitätsgründen erforderlich; dieser Wert wird nicht verwendet.</p>
 <ul class="simple">
 <li><p>Datentyp: <strong>str</strong></p></li>
 </ul>
 </dd>
-<dt><strong>options</strong></dt><dd><p>Optionen des Programms, das gestoppt werden soll (im Web-Interface des Plugins zu sehen)</p>
+<dt><strong>options</strong></dt><dd><p>Optionaler Kompatibilitätsparameter; dieser Wert wird nicht verwendet.</p>
 <ul class="simple">
 <li><p>Datentyp: <strong>str</strong></p></li>
 </ul>

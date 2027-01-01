@@ -2458,6 +2458,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#voraussetzungen">Voraussetzungen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#geschirrspuler-items">Geschirrspüler-Items</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../ical/user_doc.html">ical</a><ul>
@@ -3455,6 +3456,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#voraussetzungen">Voraussetzungen</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#konfiguration">Konfiguration</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#web-interface">Web Interface</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#geschirrspuler-items">Geschirrspüler-Items</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../homematic/user_doc.html">homematic</a><ul>
@@ -7170,20 +7172,67 @@ beschrieben.</p>
 <section id="web-interface">
 <h2>Web Interface<a class="headerlink" href="#web-interface" title="Link to this heading"></a></h2>
 <p>Über das Webinterface wird der OAuth2-Autorisierungsprozess gestartet und der aktuelle
-Token-Status angezeigt.</p>
+Token-Status angezeigt. Der Kopfbereich zeigt den Abfragezyklus in Sekunden. Client ID und
+Client Secret sind zunächst maskiert und lassen sich anzeigen oder kopieren.</p>
 <div class="admonition important">
 <p class="admonition-title">Wichtig</p>
 <p>Ohne eine erfolgreiche OAuth2-Autorisierung über das Webinterface liefert das Plugin keine
-Daten. War die SmartHomeNG-Instanz zu lange offline, läuft der gespeicherte Token ab; der
-Autorisierungsprozess muss dann über das Webinterface wiederholt werden. Fehler werden in
-diesem Fall im Log vermerkt.</p>
+Daten. Läuft der Access Token ab, erneuert das Plugin ihn vor der nächsten Anfrage selbst
+mit dem Refresh Token. Schlägt die Erneuerung fehl, wird eine Warnung protokolliert und im
+nächsten Zyklus erneut versucht. Ist der Refresh Token ungültig geworden, muss der
+Autorisierungsprozess über das Webinterface wiederholt werden.</p>
 </div>
-<p>Der Tab <strong>OAuth2 Data</strong> enthält den Link zum Start der Autorisierung sowie Ablaufzeit, Scope und
+<p>Der Tab <strong>OAuth2 Daten</strong> enthält den Link zum Start der Autorisierung sowie Ablaufzeit, Scope und
 Refresh Token des aktuellen Tokens.</p>
 <p>Der Tab <strong>Plugin-API</strong> listet die vom Plugin bereitgestellten, aus Logiken aufrufbaren Funktionen
 mit Beschreibung und Parametern auf.</p>
-<p>Der Tab <strong>Appliances</strong> zeigt die über HomeConnect registrierten Geräte, einschließlich der
-<strong>haId</strong>, die für die Item-Attribute <strong>ha_id</strong> benötigt wird.</p>
+<p>Ein Programm kann beispielsweise aus einer Logik gestartet werden:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">homeconnect</span> <span class="o">=</span> <span class="n">sh</span><span class="o">.</span><span class="n">plugins</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'homeconnect'</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">homeconnect</span><span class="o">.</span><span class="n">start_program</span><span class="p">(</span><span class="s1">'HA-ID-AUS-DEM-WEBINTERFACE'</span><span class="p">,</span> <span class="s1">'Dishcare.Dishwasher.Program.Eco50'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Die verfügbaren Programmschlüssel stehen im Item <code class="docutils literal notranslate"><span class="pre">available_programs</span></code> oder in der Funktion
+<code class="docutils literal notranslate"><span class="pre">get_programs_available(ha_id)</span></code>. Optional nimmt <code class="docutils literal notranslate"><span class="pre">start_program</span></code> als drittes Argument eine Liste
+von Options-Dictionaries mit <code class="docutils literal notranslate"><span class="pre">key</span></code> und <code class="docutils literal notranslate"><span class="pre">value</span></code> entgegen. Bei Erfolg liefert die Funktion das
+Antwort-Dictionary der API, bei einer leeren Antwort <code class="docutils literal notranslate"><span class="pre">{}</span></code>; das bestätigt die Annahme der Anfrage,
+nicht den tatsächlichen Start des Geräts. Ein Fehler beim Start liefert <code class="docutils literal notranslate"><span class="pre">''</span></code>, eine unbekannte
+haId <code class="docutils literal notranslate"><span class="pre">None</span></code>; beide Fälle werden protokolliert. Fehler beim Abrufen der Geräteliste können als
+Ausnahme weitergegeben werden.</p>
+<p>Der Start setzt die entsprechenden Home-Connect-Berechtigungen und die Freigabe am Gerät voraus.
+Welche Programme und Optionen verfügbar sind und ob ein Fernstart möglich ist, hängt vom Gerät
+und dessen Zustand ab.</p>
+<p>Mit <code class="docutils literal notranslate"><span class="pre">stop_program(ha_id,</span> <span class="pre">program_key,</span> <span class="pre">options=None)</span></code> kann das aktuell aktive Programm gestoppt
+werden. <code class="docutils literal notranslate"><span class="pre">program_key</span></code> und <code class="docutils literal notranslate"><span class="pre">options</span></code> bleiben aus Kompatibilitätsgründen in der Signatur, werden
+beim Stoppen aber nicht verwendet. Die Rückgabewerte entsprechen denen von <code class="docutils literal notranslate"><span class="pre">start_program</span></code>.</p>
+<p>Der Tab <strong>Geräte</strong> zeigt die über HomeConnect registrierten Geräte, einschließlich der
+<strong>haId</strong>, die für die Item-Attribute <strong>ha_id</strong> benötigt wird. Programme und ihre Optionen werden
+dort als strukturierte Werte angezeigt. <strong>Alle Programme</strong> zeigt alle von Home Connect gemeldeten
+Programme; <strong>Verfügbare Programme</strong> zeigt nur die aktuell verfügbaren Programme.
+Das Webinterface ist auf Deutsch, Englisch und Französisch übersetzt.</p>
+</section>
+<section id="geschirrspuler-items">
+<h2>Geschirrspüler-Items<a class="headerlink" href="#geschirrspuler-items" title="Link to this heading"></a></h2>
+<p>Der Struct <code class="docutils literal notranslate"><span class="pre">homeconnect.dishwasher</span></code> legt Items für die Verbindung, den
+Betriebs- und Türzustand, die verfügbaren, aktiven und ausgewählten Programme sowie deren Optionen an.
+Das Plugin überträgt keine Änderungen dieser Items an das Gerät; in Visualisierungen sind sie
+schreibgeschützt.
+Alle vom Gerät gemeldeten Statuswerte stehen zusätzlich im Dictionary <code class="docutils literal notranslate"><span class="pre">statuses</span></code>. Das
+Dictionary verwendet die Home-Connect-Schlüssel; die Werte enthalten die jeweiligen Messwerte.
+<code class="docutils literal notranslate"><span class="pre">remaining_program_time</span></code> wird in Sekunden und <code class="docutils literal notranslate"><span class="pre">program_progress</span></code> in Prozent angegeben.
+<code class="docutils literal notranslate"><span class="pre">is_running</span></code> und <code class="docutils literal notranslate"><span class="pre">door_closed</span></code> leiten per Item-Eval aus den Status-Strings ab, ob das
+Gerät läuft beziehungsweise die Tür geschlossen ist; sie erscheinen auch in der Item-Liste des
+Webinterfaces. Ein fehlender Status löst keine
+Aktualisierung des zugehörigen Bool-Items aus.
+Welche Werte verfügbar sind, hängt vom Gerät und den erteilten Berechtigungen ab.</p>
+<p>Die haId wird am Struct-Item oder an jedem einzelnen Item angegeben:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">dishwasher</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">struct</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">homeconnect.dishwasher</span>
+<span class="w">    </span><span class="nt">ha_id</span><span class="p">:</span><span class="w"> </span><span class="s">'HA-ID-AUS-DEM-WEBINTERFACE'</span>
+</pre></div>
+</div>
+<p>Die Daten werden im konfigurierten <code class="docutils literal notranslate"><span class="pre">cycle</span></code> abgefragt. Ist kein Programm aktiv, wird
+<code class="docutils literal notranslate"><span class="pre">active_program</span></code> geleert; die letzten numerischen Werte und Optionen bleiben erhalten.
+Bei fehlenden Daten oder Verbindungsfehlern bleiben die betreffenden Items unverändert.</p>
 </section>
 </section>
 

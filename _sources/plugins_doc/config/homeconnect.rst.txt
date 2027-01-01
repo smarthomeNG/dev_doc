@@ -39,7 +39,8 @@ Anforderungen
 
 
 
- - Minimum SmartHomeNG Version: **1.7**
+ - Minimum SmartHomeNG Version: **1.9.4**
+ - Minimum Python Version: **3.10**
 
 Konfiguration
 =============
@@ -84,6 +85,16 @@ Dieser Parameter muss normalerweise nicht angegeben werden. Er erlaubt es die Up
  - Standardwert: **300**
 
 
+redirect_uri
+============
+
+
+Redirect URL auf einem öffentlichen Endpunkt von <SHNG>/plugin/homeconnect/, oder einer Weiterleitung dorthin.
+
+ - Datentyp: **str**
+ - Standardwert: **False**
+
+
 simulate
 ========
 
@@ -106,7 +117,7 @@ ha_id
 =====
 
 
-haId des jeweiligen Items (siehe Appliance Liste im WebInterface des Plugins).
+haId des Geräts; kann am Item oder einem übergeordneten Item angegeben werden.
 
  - Datentyp: **str**
 
@@ -115,13 +126,25 @@ homeconnect_data_type
 =====================
 
 
-HomeConnect Datentyp des jeweiligen Items.
+HomeConnect Datentyp des Items. is_running und door_closed benötigen ein Item-Eval wie im Struct dishwasher.
 
  - Datentyp: **str**
 
  - Mögliche Werte:
 
    - **status**
+   - **statuses**
+   - **operation_state**
+   - **is_running**
+   - **door_state**
+   - **door_closed**
+   - **available_programs**
+   - **active_program**
+   - **selected_program**
+   - **active_options**
+   - **selected_options**
+   - **remaining_program_time**
+   - **program_progress**
 
 
 ============
@@ -131,7 +154,27 @@ Item-Structs
 
 Das Plugin stellt die folgenden Item-Structs zur Verfügung. Diese Informationen sind aus der `plugin.yaml` entnommen und möglicherweise nicht vollständig.
 
-**Keine**
+
+dishwasher
+==========
+
+
+.. treeview::
+     - :dir:`folder` **dishwasher** (`foo`, ---)
+         - :dir:`file` **connected** (`bool`, ---)
+         - :dir:`file` **operation_state** (`str`, ---)
+         - :dir:`file` **is_running** (`bool`, ---)
+         - :dir:`file` **door_state** (`str`, ---)
+         - :dir:`file` **door_closed** (`bool`, ---)
+         - :dir:`file` **statuses** (`dict`, ---)
+         - :dir:`file` **available_programs** (`list`, ---)
+         - :dir:`file` **active_program** (`str`, ---)
+         - :dir:`file` **selected_program** (`str`, ---)
+         - :dir:`file` **active_options** (`dict`, ---)
+         - :dir:`file` **selected_options** (`dict`, ---)
+         - :dir:`file` **remaining_program_time** (`num`, ---)
+         - :dir:`file` **program_progress** (`num`, ---)
+
 
 ===============
 Logik Parameter
@@ -241,9 +284,9 @@ start_program(ha_id, program_key, options)
 ==========================================
 
 
-Startet das Programm einer Appliance.
+Startet ein Programm. Erfolg: Antwort-Dictionary (bei leerer Antwort ein leeres Dictionary). Bei Fehler: leerer String; bei unbekannter ha_id: None. Fehler werden protokolliert.
 
- - Ergebnistyp der Funktion: **str**
+ - Ergebnistyp der Funktion: **dict**
 
 **Parameter:**
 
@@ -258,18 +301,18 @@ Startet das Programm einer Appliance.
     - Datentyp: **str**
 
 **options**
-    Optionen des Programms, das ausgeführt werden soll (im Web-Interface des Plugins zu sehen)
+    Optional; Liste von Home-Connect-Optionen als Dictionaries mit key und value, z. B. [{'key': '...', 'value': true}]. Ohne Angabe werden keine Optionen gesendet.
 
-    - Datentyp: **str**
+    - Datentyp: **list**
 
 
 stop_program(ha_id, program_key, options)
 =========================================
 
 
-Stoppt das Programm einer Appliance.
+Stoppt das aktuell aktive Programm einer Appliance. Erfolg: Antwort-Dictionary; bei Fehler: leerer String; bei unbekannter ha_id: None. Fehler werden protokolliert.
 
- - Ergebnistyp der Funktion: **str**
+ - Ergebnistyp der Funktion: **dict**
 
 **Parameter:**
 
@@ -279,12 +322,12 @@ Stoppt das Programm einer Appliance.
     - Datentyp: **str**
 
 **program_key**
-    program_key des Programms, das gestoppt werden soll (im Web-Interface des Plugins zu sehen)
+    Aus Kompatibilitätsgründen erforderlich; dieser Wert wird nicht verwendet.
 
     - Datentyp: **str**
 
 **options**
-    Optionen des Programms, das gestoppt werden soll (im Web-Interface des Plugins zu sehen)
+    Optionaler Kompatibilitätsparameter; dieser Wert wird nicht verwendet.
 
     - Datentyp: **str**
 
