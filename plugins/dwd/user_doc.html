@@ -7204,7 +7204,7 @@ Stationsauswahl benötigte Verzeichnisse werden einen Tag lang zwischengespeiche
 <section id="items">
 <h2>Items<a class="headerlink" href="#items" title="Link to this heading"></a></h2>
 <p>Die Struct <code class="docutils literal notranslate"><span class="pre">warnings</span></code> legt pro Warnungstyp numerische Items und
-untergeordnete Textitems <code class="docutils literal notranslate"><span class="pre">str</span></code> für aktive und bevorstehende Warnungen
+untergeordnete Textitems <code class="docutils literal notranslate"><span class="pre">str</span></code> und <code class="docutils literal notranslate"><span class="pre">time_range</span></code> für aktive und bevorstehende Warnungen
 sowie das Listen-Item <code class="docutils literal notranslate"><span class="pre">details</span></code> an.
 Vorhersagen und Beobachtungen werden jeweils als Dict gespeichert; die
 Structs legen zusätzlich einzelne Vorhersage- und Messwert-Items an:</p>
@@ -7247,7 +7247,24 @@ Beispielsweise enthalten <code class="docutils literal notranslate"><span class=
 Beschreibung. Unter <code class="docutils literal notranslate"><span class="pre">weather.warnings.upcoming.sturm</span></code> und
 <code class="docutils literal notranslate"><span class="pre">weather.warnings.upcoming.sturm.str</span></code> stehen getrennt die höchste
 bevorstehende Sturmwarnstufe und deren Beschreibung. Dieselbe Struktur gilt
-für die anderen Kategorien. Alle gemeldeten zukünftigen Warnungen werden
+für die anderen Kategorien. <code class="docutils literal notranslate"><span class="pre">weather.warnings.sturm.time_range</span></code> und
+<code class="docutils literal notranslate"><span class="pre">weather.warnings.upcoming.sturm.time_range</span></code> enthalten jeweils den Zeitraum
+derselben Warnung wie Warnstufe und Beschreibung. Bei mehreren gleich starken
+Warnungen wird die zuerst gelesene Meldung verwendet, nicht der gemeinsame
+Zeitraum aller Meldungen.</p>
+<p>Das Format ist <code class="docutils literal notranslate"><span class="pre">TT.MM.JJJJ</span> <span class="pre">HH:MM</span> <span class="pre">-</span> <span class="pre">TT.MM.JJJJ</span> <span class="pre">HH:MM</span></code>,
+beispielsweise <code class="docutils literal notranslate"><span class="pre">29.03.2099</span> <span class="pre">01:30</span> <span class="pre">-</span> <span class="pre">29.03.2099</span> <span class="pre">03:30</span></code>. Es wird die
+konfigurierte SmartHomeNG-Zeitzone verwendet, einschließlich Sommerzeit;
+eine Zeitzonenbezeichnung wird nicht angezeigt.
+Liegen Beginn und Ende beide am heutigen Tag in dieser Zeitzone, werden nur
+Stunden und Minuten angezeigt, beispielsweise <code class="docutils literal notranslate"><span class="pre">14:00</span> <span class="pre">-</span> <span class="pre">18:30</span></code>.
+Für andere Tage und Zeiträume über Mitternacht bleiben beide Datumsangaben erhalten.
+Einzelne Textitems lassen sich mit <code class="docutils literal notranslate"><span class="pre">dwd_warning&#64;dwd:</span> <span class="pre">sturm.time_range</span></code> oder
+<code class="docutils literal notranslate"><span class="pre">sturm.upcoming_time_range</span></code> zuordnen. Der Beginn stammt aus dem CAP-Feld
+<code class="docutils literal notranslate"><span class="pre">onset</span></code>, ersatzweise aus <code class="docutils literal notranslate"><span class="pre">effective</span></code>, das Ende aus <code class="docutils literal notranslate"><span class="pre">expires</span></code>. Ohne passende
+Warnung oder bei fehlendem Beginn oder Ende bleibt der Zeitraum leer. Bei
+Abruffehlern bleibt der bisherige Itemwert erhalten.</p>
+<p>Alle gemeldeten zukünftigen Warnungen werden
 berücksichtigt, unabhängig davon, wie weit ihr Beginn in der Zukunft liegt.
 Ohne passende Warnung werden Stufe 0 und ein leerer Text gesetzt. Bei Beginn
 einer Warnung wird sie nach dem nächsten erfolgreichen Abruf den aktiven
