@@ -1,5 +1,5 @@
 const DOCUMENTATION_OPTIONS = {
-    VERSION: 'v2.1.0-dev.3 develop (Stand 1. Januar 2027, commit da540f0)',
+    VERSION: 'v2.1.0-dev.3 develop (Stand 1. Januar 2027, commit aa2fe47)',
     LANGUAGE: 'de',
     COLLAPSE_INDEX: false,
     BUILDER: 'html',
