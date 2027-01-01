@@ -39,7 +39,7 @@ Anforderungen
 
 
 
- - Minimum SmartHomeNG Version: **2.0.0**
+ - Minimum SmartHomeNG Version: **2.1.0-dev.2**
 
 Konfiguration
 =============
@@ -111,6 +111,28 @@ Item, um die Ausführung des Plugins zu steuern
  - Datentyp: **str**
 
 
+pv_loss
+=======
+
+
+Verluste der PV-Anlage in Prozent (Wechselrichter, Leitungen, Verschmutzung). Der Einfluss der Temperatur wird getrennt berechnet.
+
+ - Datentyp: **num**
+ - Standardwert: **14**
+
+ - Minimalwert: **0**
+ - Maximalwert: **100**
+
+pv_planes
+=========
+
+
+Modulflächen für die PV-Ertragsprognose, je Eintrag "<Name>, <Neigung>, <Ausrichtung>, <kWp>". Neigung: 0 = waagerecht, 90 = senkrecht. Ausrichtung: 0 = Süden, -90 = Osten, 90 = Westen.
+
+ - Datentyp: **list**
+ - Standardwert: **[]**
+
+
 temperature_unit
 ================
 
@@ -165,7 +187,7 @@ om_matchstring
 ==============
 
 
-Pfad im Open-Meteo JSON, z.B. current/temperature_2m, daily/0/temperature_2m_max, hourly/0/weather_code
+Pfad im Open-Meteo JSON, z.B. current/temperature_2m, daily/0/temperature_2m_max, hourly/0/weather_code, oder Wert der PV-Prognose, z.B. pv/total/daily/0
 
  - Datentyp: **str**
 
@@ -419,6 +441,20 @@ Hourly forecast from Open-Meteo API - By default, data is not written to databas
              - :dir:`file` **hour21** (`foo`, ---)
              - :dir:`file` **hour22** (`foo`, ---)
              - :dir:`file` **hour23** (`foo`, ---)
+
+
+pv_forecast
+===========
+
+PV yield forecast from Open-Meteo API
+
+.. treeview::
+     - :dir:`folder` **pv_forecast** (`foo`, PV yield forecast from Open-Meteo API)
+         - :dir:`file` **today** (`num`, Ertrag heute in kWh)
+         - :dir:`file` **tomorrow** (`num`, Ertrag morgen in kWh)
+         - :dir:`file` **power** (`num`, Mittlere Leistung der laufenden Stunde in W)
+         - :dir:`file` **hours_today** (`dict`, Mittlere Leistung je Stunde heute in W)
+         - :dir:`file` **hours_tomorrow** (`dict`, Mittlere Leistung je Stunde morgen in W)
 
 
 review_daily
