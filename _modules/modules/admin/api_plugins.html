@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>modules.admin.api_plugins &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 1. Januar 2027, commit 8b30490) Dokumentation</title>
+  <title>modules.admin.api_plugins &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 1. Januar 2027, commit da540f0) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=1d9c692c"></script>
+      <script src="../../../_static/documentation_options.js?v=3fd73933"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/translations.js?v=9bf55d28"></script>
@@ -7195,11 +7195,12 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">lib.config</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.module</span><span class="w"> </span><span class="kn">import</span> <span class="n">Modules</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.plugin</span><span class="w"> </span><span class="kn">import</span> <span class="n">Plugins</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lib.plugincode</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileStamp</span><span class="p">,</span> <span class="n">file_stamp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">Metadata</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">YAML_FILE</span><span class="p">,</span> <span class="n">DIR_PLUGINS</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.api_plugin</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_plugin_yaml_backup</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.pluginstate</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_paused</span><span class="p">,</span> <span class="n">reload_reasons</span><span class="p">,</span> <span class="n">running_values</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.pluginstate</span><span class="w"> </span><span class="kn">import</span> <span class="n">InstalledVersions</span><span class="p">,</span> <span class="n">is_paused</span><span class="p">,</span> <span class="n">reload_reasons</span><span class="p">,</span> <span class="n">running_values</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.rest</span><span class="w"> </span><span class="kn">import</span> <span class="n">ApiDoc</span><span class="p">,</span> <span class="n">RESTResource</span>
 
 
@@ -7232,16 +7233,7 @@
         <span class="p">)</span>
 
         <span class="c1"># per plugin directory: stamp of its plugin.yaml and the data read from it, None if it is not usable</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_file_stamp</span><span class="p">(</span><span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Returns a value that changes when the file is edited or replaced, None if there is no such file."""</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">stat</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">return</span> <span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">st_dev</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_ino</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_plugin_data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FileStamp</span><span class="p">,</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_read_plugin_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -7291,7 +7283,7 @@
             <span class="k">if</span> <span class="n">name</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'.'</span><span class="p">,</span> <span class="s1">'_'</span><span class="p">]:</span>
                 <span class="k">continue</span>
             <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">plugins_dir</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="s1">'plugin.yaml'</span><span class="p">)</span>
-            <span class="n">stamp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_stamp</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+            <span class="n">stamp</span> <span class="o">=</span> <span class="n">file_stamp</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">stamp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'- no plugin.yaml: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
                 <span class="k">continue</span>
@@ -7457,6 +7449,22 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_sh</span> <span class="o">=</span> <span class="n">module</span><span class="o">.</span><span class="n">_sh</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">module</span> <span class="o">=</span> <span class="n">module</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">plugins</span> <span class="o">=</span> <span class="n">Plugins</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_installed_versions</span> <span class="o">=</span> <span class="n">InstalledVersions</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_definition_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">section</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">plugin</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the path of the plugin.yaml that is used when a plugin is loaded the next time</span>
+
+<span class="sd">        :param section: content of the section in etc/plugin.yaml, None if it does not exist any more</span>
+<span class="sd">        :param plugin: the loaded plugin, None if it is not loaded</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">plugin</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">plugin</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">_filename</span>
+        <span class="n">section</span> <span class="o">=</span> <span class="n">section</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="n">directory</span> <span class="o">=</span> <span class="n">Plugins</span><span class="o">.</span><span class="n">_section_plugin_name</span><span class="p">(</span><span class="n">section</span><span class="p">)</span>
+        <span class="n">version</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">section</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'plugin_version'</span><span class="p">)</span> <span class="ow">or</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="n">frozen</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'_pv_</span><span class="si">{</span><span class="n">version</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span><span class="w"> </span><span class="s2">"_"</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span> <span class="k">if</span> <span class="n">version</span> <span class="k">else</span> <span class="s1">''</span>
+        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="o">.</span><span class="n">get_basedir</span><span class="p">(),</span> <span class="n">DIR_PLUGINS</span><span class="p">,</span> <span class="n">directory</span><span class="p">,</span> <span class="n">frozen</span><span class="p">,</span> <span class="s1">'plugin.yaml'</span><span class="p">)</span>
 
 <div class="viewcode-block" id="PluginsStateController.read">
 <a class="viewcode-back" href="../../../referenz/module/module_admin.html#modules.admin.api_plugins.PluginsStateController.read">[Doku]</a>
@@ -7466,7 +7474,8 @@
 
 <span class="sd">        :return: JSON list of objects with ``configname``, ``pluginname``, ``enabled`` (loaded at the next start),</span>
 <span class="sd">            ``loaded``, ``running``, ``paused`` (somebody set its pause item), ``failure`` (why the last load or start</span>
-<span class="sd">            failed: ``phase``, ``reason`` and ``time``, or null) and ``reload_reasons`` (see :func:`reload_reasons`)</span>
+<span class="sd">            failed: ``phase``, ``reason`` and ``time``, or null), ``reload_reasons`` (see :func:`reload_reasons`) and</span>
+<span class="sd">            ``installed_version`` (on disk; a loaded plugin may still run another one)</span>
 <span class="sd">        """</span>
         <span class="n">plugins</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">plugins</span> <span class="ow">or</span> <span class="n">Plugins</span><span class="o">.</span><span class="n">get_instance</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">plugins</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -7498,6 +7507,7 @@
                     <span class="s1">'paused'</span><span class="p">:</span> <span class="n">plugin</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">is_paused</span><span class="p">(</span><span class="n">plugin</span><span class="p">),</span>
                     <span class="s1">'failure'</span><span class="p">:</span> <span class="n">failure</span> <span class="ow">and</span> <span class="n">failure</span><span class="o">.</span><span class="n">_asdict</span><span class="p">(),</span>
                     <span class="s1">'reload_reasons'</span><span class="p">:</span> <span class="n">reload_reasons</span><span class="p">(</span><span class="n">plugins</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">module</span><span class="o">.</span><span class="n">pending_plugin_reloads</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">section</span><span class="p">),</span>
+                    <span class="s1">'installed_version'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_installed_versions</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_definition_file</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="n">plugin</span><span class="p">)),</span>
                 <span class="p">}</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">states</span><span class="p">)</span></div>
@@ -7507,11 +7517,11 @@
     <span class="n">read</span><span class="o">.</span><span class="n">authentication_needed</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">read</span><span class="o">.</span><span class="n">api_doc</span> <span class="o">=</span> <span class="p">[</span>
         <span class="n">ApiDoc</span><span class="p">(</span>
-            <span class="n">summary</span><span class="o">=</span><span class="s1">'Wanted and actual state of all plugins: enabled in etc/plugin.yaml, loaded, running, paused by the pause item, last failure, reasons to load it again'</span><span class="p">,</span>
+            <span class="n">summary</span><span class="o">=</span><span class="s1">'Wanted and actual state of all plugins: enabled in etc/plugin.yaml, loaded, running, paused by the pause item, last failure, reasons to load it again, version on disk'</span><span class="p">,</span>
             <span class="n">method</span><span class="o">=</span><span class="s1">'get'</span><span class="p">,</span>
             <span class="n">path</span><span class="o">=</span><span class="s1">'/plugins/state/'</span><span class="p">,</span>
             <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s1">'plugins'</span><span class="p">],</span>
-            <span class="n">response_example</span><span class="o">=</span><span class="s1">'[{"configname": "knx", "pluginname": "knx", "enabled": true, "loaded": true, "running": true, "paused": false, "failure": null, "reload_reasons": ["config"]}]'</span><span class="p">,</span>
+            <span class="n">response_example</span><span class="o">=</span><span class="s1">'[{"configname": "knx", "pluginname": "knx", "enabled": true, "loaded": true, "running": true, "paused": false, "failure": null, "reload_reasons": ["config"], "installed_version": "2.1.0"}]'</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="p">]</span></div>
 

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lib.plugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 1. Januar 2027, commit 8b30490) Dokumentation</title>
+  <title>lib.plugin &mdash; Dokumentation v2.1.0-dev.3 v2.1.0-dev.3 develop (Stand 1. Januar 2027, commit da540f0) Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=966e63c0" />
@@ -17,7 +17,7 @@
       <script src="../../_static/search_scorer.js?v=811695eb"></script>
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=1d9c692c"></script>
+      <script src="../../_static/documentation_options.js?v=3fd73933"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
@@ -7243,6 +7243,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">Metadata</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">Utils</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.pluginalias</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_plugin_alias</span><span class="p">,</span> <span class="n">remove_plugin_alias</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lib.plugincode</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImportedCode</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib.pluginfailure</span><span class="w"> </span><span class="kn">import</span> <span class="n">FailurePhase</span><span class="p">,</span> <span class="n">PluginFailure</span><span class="p">,</span> <span class="n">collect_load_errors</span><span class="p">,</span> <span class="n">describe_exception</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
@@ -7337,6 +7338,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_sections_by_folded_name</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_failures</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">PluginFailure</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_loaded_sections</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_imported_code</span> <span class="o">=</span> <span class="n">ImportedCode</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">threads_early</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">threads_late</span> <span class="o">=</span> <span class="p">[]</span>
 
@@ -8046,10 +8048,14 @@
                     <span class="n">plugin_version</span> <span class="o">=</span> <span class="s1">'version unknown'</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_test_duplicate_pluginconfiguration</span><span class="p">(</span><span class="n">configname</span><span class="p">,</span> <span class="n">classname</span><span class="p">,</span> <span class="n">instance</span><span class="p">)</span>
                 <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="o">.</span><span class="n">_base_dir</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_forget_outdated_code</span><span class="p">(</span><span class="n">classpath</span><span class="p">)</span>
                 <span class="k">try</span><span class="p">:</span>
-                    <span class="n">plugin_thread</span> <span class="o">=</span> <span class="n">PluginWrapper</span><span class="p">(</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="p">,</span> <span class="n">configname</span><span class="p">,</span> <span class="n">classname</span><span class="p">,</span> <span class="n">classpath</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_configfile</span>
-                    <span class="p">)</span>
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="n">plugin_thread</span> <span class="o">=</span> <span class="n">PluginWrapper</span><span class="p">(</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="p">,</span> <span class="n">configname</span><span class="p">,</span> <span class="n">classname</span><span class="p">,</span> <span class="n">classpath</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_configfile</span>
+                        <span class="p">)</span>
+                    <span class="k">finally</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">_imported_code</span><span class="o">.</span><span class="n">remember</span><span class="p">(</span><span class="n">classpath</span><span class="p">)</span>
                     <span class="k">if</span> <span class="n">plugin_thread</span><span class="o">.</span><span class="n">_init_complete</span><span class="p">:</span>
                         <span class="k">try</span><span class="p">:</span>
                             <span class="k">try</span><span class="p">:</span>
@@ -8090,7 +8096,6 @@
                     <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"Plugin '</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">classpath</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">' </span><span class="si">{</span><span class="n">plugin_version</span><span class="si">}</span><span class="s2"> from section '</span><span class="si">{</span><span class="n">configname</span><span class="si">}</span><span class="s2">'</span><span class="se">\n</span><span class="s2">Exception: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="se">\n</span><span class="s2">running SmartHomeNG </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="o">.</span><span class="n">version</span><span class="si">}</span><span class="s2"> / plugins </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_sh</span><span class="o">.</span><span class="n">plugins_version</span><span class="si">}</span><span class="s2">"</span>
                     <span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_forget_unused_code</span><span class="p">(</span><span class="n">classpath</span><span class="p">,</span> <span class="n">classpath</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">False</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_parse_existing_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">plugin</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -8202,11 +8207,9 @@
             <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'myplugin referrer cnt2= </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">gc</span><span class="o">.</span><span class="n">get_referrers</span><span class="p">(</span><span class="n">myplugin</span><span class="p">))</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
             <span class="c1"># remove objects itselves</span>
-            <span class="n">classpath</span><span class="p">,</span> <span class="n">mymodule</span> <span class="o">=</span> <span class="n">myplugin</span><span class="o">.</span><span class="n">_classpath</span><span class="p">,</span> <span class="n">myplugin</span><span class="o">.</span><span class="vm">__module__</span>
             <span class="k">del</span> <span class="n">myplugin</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_failures</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">configname</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_loaded_sections</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">configname</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_forget_unused_code</span><span class="p">(</span><span class="n">classpath</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">)</span>
 
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'myplugin refcnt nach del    = </span><span class="si">{</span><span class="n">PyObject</span><span class="o">.</span><span class="n">from_address</span><span class="p">(</span><span class="n">myplugin_address</span><span class="p">)</span><span class="o">.</span><span class="n">refcnt</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
@@ -8327,15 +8330,17 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">start_plugin</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">success</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_forget_unused_code</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">classpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_forget_outdated_code</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">classpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Forgets the imported code of a plugin without loaded instances, so that the next load reads it from disk.</span>
+<span class="sd">        Forgets the imported code of a plugin if its files changed, so that it is read from disk.</span>
+
+<span class="sd">        Code in use by a loaded instance is kept: all instances of a plugin share it.</span>
 
 <span class="sd">        :param classpath: the plugin's package path (e.g. 'plugins.hue2')</span>
-<span class="sd">        :param mymodule: the module the plugin's class is defined in, may be outside of classpath</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">plugin</span><span class="o">.</span><span class="n">_classpath</span><span class="si">}</span><span class="s1">.'</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">classpath</span><span class="si">}</span><span class="s1">.'</span><span class="p">)</span> <span class="k">for</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_forget_modules</span><span class="p">(</span><span class="n">classpath</span><span class="p">,</span> <span class="n">mymodule</span><span class="p">)</span>
+        <span class="n">in_use</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">plugin</span><span class="o">.</span><span class="n">_classpath</span><span class="si">}</span><span class="s1">.'</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">classpath</span><span class="si">}</span><span class="s1">.'</span><span class="p">)</span> <span class="k">for</span> <span class="n">plugin</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">in_use</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_imported_code</span><span class="o">.</span><span class="n">is_changed</span><span class="p">(</span><span class="n">classpath</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_forget_modules</span><span class="p">(</span><span class="n">classpath</span><span class="p">,</span> <span class="n">classpath</span><span class="p">)</span>
             <span class="n">invalidate_caches</span><span class="p">()</span>
 
     <span class="nd">@staticmethod</span>
